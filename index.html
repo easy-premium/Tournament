@@ -4,8 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Tournament App</title>
+
+<!-- Preconnect for faster loading -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-material-ui/material-ui.min.css" rel="stylesheet">
 
 <style>
@@ -21,30 +29,52 @@
 input,textarea,select{user-select:text}
 body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height:100vh}
 
-/* Splash */
-#app-splash{position:fixed;inset:0;background:linear-gradient(180deg,#101018,#000);z-index:10000;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;transition:opacity .5s;overflow:hidden}
-.splash-logo-box{width:120px;height:120px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:10px;margin-bottom:20px;box-shadow:0 0 20px rgba(255,255,255,.05);z-index:2}
+/* ============ FAST LOADING SCREEN ============ */
+#app-splash{
+  position:fixed;inset:0;
+  background:linear-gradient(180deg,#101018,#000);
+  z-index:100000;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  color:#fff;
+  transition:opacity .35s ease-out;
+}
+#app-splash.hide{opacity:0;pointer-events:none}
+.splash-logo-box{
+  width:110px;height:110px;background:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;padding:10px;
+  margin-bottom:18px;
+  box-shadow:0 0 30px rgba(255,255,255,.08);
+  animation:pulseLogo 1.6s ease-in-out infinite;
+}
 .splash-logo-box img{width:100%;height:100%;object-fit:contain;border-radius:50%}
-.splash-app-name{font-size:24px;letter-spacing:1px;margin-bottom:5px;z-index:2}
-.splash-version{font-size:14px;color:#888;margin-bottom:100px;z-index:2}
-.splash-bottom-area{position:absolute;bottom:50px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;z-index:2}
-.splash-welcome{font-size:14px;font-weight:300;letter-spacing:1px;margin-bottom:10px;opacity:.8}
-.splash-line{width:150px;height:3px;background:#4CAF50;border-radius:2px;margin-bottom:15px;animation:lineExpand 1.5s ease-in-out infinite alternate}
-.splash-dots-container{display:flex;gap:5px}
-.splash-dot{width:8px;height:8px;background:#555;border-radius:50%;animation:dotBounce 1.4s infinite ease-in-out both}
-.splash-dot:nth-child(1){animation-delay:-.32s}.splash-dot:nth-child(2){animation-delay:-.16s}
-.particle{position:absolute;width:4px;height:4px;background:rgba(255,255,255,.5);border-radius:50%;animation:floatUp linear infinite;bottom:-10px;z-index:1}
-@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:0}20%{opacity:.8}100%{transform:translateY(-100vh) scale(.5);opacity:0}}
-@keyframes lineExpand{0%{width:50px;opacity:.5}100%{width:150px;opacity:1}}
-@keyframes dotBounce{0%,80%,100%{transform:scale(0);opacity:.3}40%{transform:scale(1);opacity:1;background:#888}}
+@keyframes pulseLogo{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.splash-app-name{font-size:22px;letter-spacing:1px;margin-bottom:6px;text-align:center;font-weight:600}
+.splash-version{font-size:12px;color:#888;margin-bottom:40px}
+.splash-progress{
+  width:220px;height:3px;background:rgba(255,255,255,.1);
+  border-radius:3px;overflow:hidden;margin-bottom:12px;
+}
+.splash-progress-fill{
+  height:100%;width:0%;background:#4CAF50;border-radius:3px;
+  transition:width .3s ease;
+}
+.splash-status{font-size:12px;color:#888;letter-spacing:1px;text-align:center;min-height:16px}
+.splash-dots{display:flex;gap:6px;margin-top:20px}
+.splash-dot{width:7px;height:7px;background:#555;border-radius:50%;animation:dotB 1.4s infinite ease-in-out both}
+.splash-dot:nth-child(1){animation-delay:-.32s}
+.splash-dot:nth-child(2){animation-delay:-.16s}
+@keyframes dotB{0%,80%,100%{transform:scale(0);opacity:.3}40%{transform:scale(1);opacity:1;background:#4CAF50}}
 
-/* Loader */
+/* ============ MAIN APP hidden until ready ============ */
+#main-app{display:none;visibility:hidden;opacity:0}
+#main-app.show{display:block;visibility:visible;opacity:1;transition:opacity .3s ease}
+
+/* ============ OTHER STYLES (compact) ============ */
 #global-loader{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:none;justify-content:center;align-items:center}
 #global-loader.active{display:flex}
 .spinner{width:50px;height:50px;border:5px solid rgba(255,255,255,.3);border-top:5px solid #fff;border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{100%{transform:rotate(360deg)}}
 
-/* Auth */
 #auth-view{position:fixed;inset:0;background:#101010;z-index:5000;display:none;flex-direction:column;overflow-y:auto}
 #auth-view.active{display:flex}
 .auth-top-section{height:35vh;background:#101010;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;padding:20px;text-align:center}
@@ -55,28 +85,22 @@ body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height
 .auth-input-group{margin-bottom:15px;position:relative}
 .auth-input-field{width:100%;padding:15px;border:1px solid #ddd;border-radius:8px;font-size:14px;outline:none;color:#333}
 .auth-input-field:focus{border-color:#333}
-.auth-password-eye{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#777;cursor:pointer}
 .auth-checkbox-row{display:flex;align-items:center;gap:10px;margin:10px 0 20px;font-size:12px;color:#555}
 .auth-checkbox-row input{width:16px;height:16px}
-.auth-black-btn{width:100%;background:#1a1a1a;color:#fff;padding:16px;border-radius:30px;border:none;font-size:16px;font-weight:800;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.2);margin-bottom:15px}
+.auth-black-btn{width:100%;background:#1a1a1a;color:#fff;padding:16px;border-radius:30px;border:none;font-size:16px;font-weight:800;text-transform:uppercase;cursor:pointer;margin-bottom:15px}
 .auth-footer-link{text-align:center;font-size:13px;color:#888;margin-top:10px}
 .auth-footer-link span{color:#0091EA;font-weight:700;cursor:pointer}
-.auth-forget-link{text-align:right;font-size:12px;color:#444;font-weight:600;margin-top:-10px;margin-bottom:20px;cursor:pointer}
 
-/* Sections */
 .app-section{display:none;background:var(--bg-color);min-height:100vh}
 .app-section.active{display:block}
-#tab-shop-view,#tab-home-view,#wallet-view,#add-money-view,#withdraw-view,#history-view,#notifications-view,#result-details-view,#edit-profile-view,#refer-view,#matches-view,#match-details-view,#developer-view,#join-match-view{padding:0}
 body.sub-page{padding-bottom:0}
 
-/* Shop */
 #tab-shop-view{background:#fff;text-align:center;padding:20px;display:none;flex-direction:column;align-items:center}
 #tab-shop-view.active{display:flex}
 .shop-image-container{width:100%;max-width:400px;margin:20px auto;cursor:pointer;border-radius:12px;overflow:hidden}
 .shop-image-container img{width:100%;display:block}
 .shop-text{font-size:16px;font-weight:700;color:#333;margin-top:10px;line-height:1.5;padding:0 10px}
 
-/* Home */
 .home-content-wrapper{padding:15px}
 .hero-banner{overflow:hidden;background:#fff;position:relative}
 .slider-container{width:100%;padding-bottom:56.25%;position:relative;overflow:hidden;background:#eee}
@@ -97,7 +121,6 @@ body.sub-page{padding-bottom:0}
 .cat-card-title{font-weight:900;font-size:15px;color:#000;margin-bottom:2px;text-transform:uppercase;line-height:1.2}
 .cat-card-count{font-size:12px;color:#777;font-weight:600}
 
-/* Profile */
 .profile-header-bg{background:linear-gradient(135deg,var(--primary),#42a5f5);padding:40px 20px 30px;text-align:center;color:#fff;margin-bottom:20px;border-radius:0 0 20px 20px}
 .profile-avatar-box img{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.8)}
 .menu-list{background:#fff;border-radius:8px;border:1px solid #eee}
@@ -106,7 +129,6 @@ body.sub-page{padding-bottom:0}
 .menu-item img{width:20px}
 .menu-item .chev{margin-left:auto;color:#ccc}
 
-/* Edit Profile */
 .ep-container{padding:20px}
 .ep-avatar-section{text-align:center;margin-bottom:25px}
 .ep-avatar-ring{width:100px;height:100px;border-radius:50%;border:4px solid #42a5f5;padding:5px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
@@ -120,16 +142,6 @@ body.sub-page{padding-bottom:0}
 .ep-input{width:100%;padding:12px 12px 12px 45px;border:1px solid #ddd;border-radius:8px;font-size:14px;outline:none}
 .ep-btn{width:100%;padding:15px;background:#263238;color:#fff;font-weight:800;border:none;border-radius:8px;cursor:pointer}
 
-/* Developer */
-.dev-page{padding:20px}
-.dev-main-text{font-size:18px;font-weight:800;color:#333;margin-bottom:10px}
-.dev-desc{font-size:14px;color:#555;line-height:1.5;margin-bottom:15px}
-.dev-features{list-style:none;margin-bottom:15px}
-.dev-features li{font-size:14px;font-weight:600;color:#333;margin-bottom:5px;display:flex;align-items:center;gap:8px}
-.dev-price{font-size:16px;font-weight:800;color:#D32F2F;display:flex;align-items:center;gap:5px;margin-top:10px}
-.dev-link{display:block;margin-top:20px;color:var(--primary);font-weight:800;text-decoration:underline;font-size:14px}
-
-/* Match Card */
 .match-card{background:#fff;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1);margin-bottom:20px;overflow:hidden;border:1px solid #ddd;cursor:pointer}
 .mc-header{display:flex;padding:10px;gap:10px;align-items:flex-start}
 .mc-thumb{width:90px;height:55px;border-radius:5px;object-fit:cover}
@@ -152,12 +164,10 @@ body.sub-page{padding-bottom:0}
 .btn-details{border:1px solid #1565C0;color:#1565C0;background:#fff;padding:8px 10px;border-radius:4px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px;cursor:pointer;flex:1;justify-content:center}
 .mc-footer-timer{background:#388E3C;color:#fff;text-align:center;padding:8px;font-size:14px;font-weight:700;display:flex;justify-content:center;align-items:center;gap:8px}
 
-/* Match Tabs */
 .match-tabs-container{display:flex;justify-content:space-between;background:#fff;padding:10px;box-shadow:0 2px 5px rgba(0,0,0,.05);position:sticky;top:55px;z-index:90}
 .m-tab{flex:1;text-align:center;padding:10px 0;font-weight:600;font-size:13px;color:#666;cursor:pointer;border-bottom:3px solid transparent;text-transform:uppercase}
 .m-tab.active{color:var(--primary);font-weight:900;border-bottom:3px solid var(--primary)}
 
-/* Match Details */
 .md-info-card{background:#fff;padding:20px;text-align:center;border-bottom:1px solid #ddd}
 .md-title{font-size:18px;font-weight:900;margin-bottom:5px}
 .md-time{font-size:14px;color:#666;margin-bottom:10px}
@@ -165,7 +175,6 @@ body.sub-page{padding-bottom:0}
 .md-table-header{display:flex;justify-content:space-between;font-weight:800;padding-bottom:10px;border-bottom:2px solid var(--primary);margin-bottom:10px}
 .md-p-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
 
-/* Result Details */
 #result-details-view{background:#f5f5f5;min-height:100vh}
 .rd-card{background:#fff;margin:15px;border-radius:5px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.1)}
 .rd-title-box{padding:15px;text-align:center;border-bottom:1px solid #eee}
@@ -182,7 +191,6 @@ body.sub-page{padding-bottom:0}
 .col-kill{width:20%;text-align:center}
 .col-win{width:20%;text-align:right}
 
-/* Join Page */
 .join-card{background:#fff;margin:15px;border-radius:10px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .join-match-title{font-size:18px;font-weight:900;color:#333;margin-bottom:5px}
 .join-meta{font-size:13px;color:#666;margin-bottom:15px}
@@ -194,13 +202,11 @@ body.sub-page{padding-bottom:0}
 .join-input{width:100%;padding:12px;border:1px solid #ddd;border-radius:5px;font-size:14px;margin-bottom:10px;outline:none}
 .join-btn-full{position:fixed;bottom:20px;left:5%;width:90%;background:#5E35B1;color:#fff;padding:15px;border-radius:30px;border:none;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 10px rgba(94,53,177,.4);z-index:100}
 
-/* Wallet */
 .wallet-redesign-container{background:#1e1e1e;min-height:100vh;color:#fff;padding-bottom:50px}
 .wallet-gradient-card{background:var(--wallet-gradient);margin:15px;border-radius:15px;padding:20px;position:relative;color:#fff;box-shadow:0 5px 15px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1)}
 .wg-header{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin-bottom:30px}
 .wg-header i{color:gold;font-size:20px}
-.wg-wallet-text{color:#ffd700;margin-left:5px;font-weight:900}
-.wg-label{font-size:13px;opacity:.9;font-weight:400;color:#ffeb3b}
+.wg-label{font-size:13px;opacity:.9;color:#ffeb3b}
 .wg-balance{font-size:38px;font-weight:700;margin-top:5px;letter-spacing:1px;display:flex;align-items:center;gap:5px}
 .wg-footer{position:absolute;bottom:15px;right:20px;font-size:12px;font-weight:800;letter-spacing:1px;opacity:.8}
 .wallet-stats-white-card{background:#fff;margin:0 15px;border-radius:20px;padding:20px 10px;display:flex;justify-content:space-around;color:#333;box-shadow:0 4px 10px rgba(0,0,0,.1)}
@@ -210,7 +216,7 @@ body.sub-page{padding-bottom:0}
 .ws-label{font-size:12px;font-weight:800;color:#5a3be2;text-transform:uppercase;margin-bottom:5px}
 .ws-amount{font-size:22px;font-weight:900;color:#333}
 .wallet-action-row{display:flex;gap:15px;padding:20px 15px}
-.wa-btn{flex:1;padding:15px;border-radius:12px;border:none;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,.2)}
+.wa-btn{flex:1;padding:15px;border-radius:12px;border:none;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .wa-btn.add{background:#5a4bda}
 .wa-btn.withdraw{background:#00c853}
 .wallet-section-title{padding:10px 20px 0;font-size:18px;font-weight:800;color:#fff;margin-bottom:15px}
@@ -219,11 +225,7 @@ body.sub-page{padding-bottom:0}
 .qa-icon{width:40px;height:40px;background:#e3f2fd;color:#2196f3;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
 .qa-text div:first-child{font-weight:800;font-size:15px}
 .qa-text div:last-child{font-size:12px;color:#777;margin-top:2px}
-.learn-list{padding:0 15px 30px}
-.learn-item{background:#fff;border-radius:15px;padding:15px 20px;margin-bottom:15px;display:flex;align-items:center;justify-content:space-between;color:#333}
-.li-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-right:15px}
 
-/* Add Money */
 .am-method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:15px 15px 0}
 .am-card{background:#fff;border-radius:8px;padding:12px 5px;text-align:center;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.05);border:2px solid transparent;cursor:pointer}
 .am-card img{width:35px;height:35px;object-fit:contain;display:block;margin:0 auto 5px}
@@ -232,7 +234,7 @@ body.sub-page{padding-bottom:0}
 .am-check{position:absolute;top:5px;right:5px;color:#9C27B0;font-size:14px;display:none}
 .am-card.active .am-check{display:block}
 .am-content-container{padding:15px}
-.am-box{border-radius:12px;padding:20px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+.am-box{border-radius:12px;padding:20px;color:#fff}
 .am-box.bkash{background:var(--bkash-color)}
 .am-box.rocket{background:var(--rocket-color)}
 .am-box.nagad{background:var(--nagad-color)}
@@ -245,16 +247,12 @@ body.sub-page{padding-bottom:0}
 .am-list{list-style:none;font-size:13px;line-height:1.6}
 .am-list li{position:relative;padding-left:15px;margin-bottom:5px}
 .am-list li::before{content:'';position:absolute;left:0;top:7px;width:8px;height:8px;background:#fff;border-radius:50%}
-.am-num-row{display:flex;align-items:center;gap:10px;margin-top:5px;font-weight:800;color:#FFEB3B;font-size:15px}
-.am-copy-btn{background:#9E9E9E;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px;cursor:pointer}
-.am-verify-btn{width:100%;padding:14px;background:#E2136E;color:#fff;border:none;font-weight:900;font-size:18px;text-transform:uppercase;cursor:pointer;border-radius:8px;margin-top:15px;box-shadow:0 4px 6px rgba(0,0,0,.2)}
-.am-amount-input{background:rgba(0,0,0,.25)!important;margin-bottom:10px}
+.am-copy-btn{background:#9E9E9E;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer}
+.am-verify-btn{width:100%;padding:14px;background:#E2136E;color:#fff;border:none;font-weight:900;font-size:18px;text-transform:uppercase;cursor:pointer;border-radius:8px;margin-top:15px}
 
-/* Withdraw */
 .withdraw-new-container{background:#000;min-height:100vh;padding:20px}
-.withdraw-balance-card{background:#fff;border-radius:12px;padding:30px 20px;text-align:center;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.withdraw-balance-card{background:#fff;border-radius:12px;padding:30px 20px;text-align:center;margin-bottom:20px}
 .wb-icon{font-size:40px;color:#ffa000;margin-bottom:10px;display:block}
-.wb-icon img{width:40px}
 .wb-label{color:#777;font-weight:700;font-size:14px;margin-bottom:5px}
 .wb-amount{color:#1a237e;font-size:28px;font-weight:900}
 .withdraw-section-box{background:#fff;border-radius:12px;padding:20px;margin-bottom:20px}
@@ -268,10 +266,9 @@ body.sub-page{padding-bottom:0}
 .wd-icon{color:#999;width:30px;font-size:18px}
 .wd-input{border:none;outline:none;flex:1;font-size:16px;font-weight:600;color:#333;background:transparent}
 .min-notice{background:#fff3e0;color:#f57c00;padding:10px;font-size:12px;border-radius:5px;display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:20px}
-.wd-submit-btn{background:#00c853;color:#fff;width:100%;padding:15px;border:none;border-radius:8px;font-size:16px;font-weight:800;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 10px rgba(0,200,83,.3)}
+.wd-submit-btn{background:#00c853;color:#fff;width:100%;padding:15px;border:none;border-radius:8px;font-size:16px;font-weight:800;text-transform:uppercase;cursor:pointer}
 
-/* History */
-.history-card{background:#fff;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.05);margin:10px 15px;padding:15px;display:flex;justify-content:space-between;align-items:center;border-left:5px solid transparent}
+.history-card{background:#fff;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.05);margin:10px 15px;padding:15px;display:flex;justify-content:space-between;align-items:center}
 .hc-left{display:flex;flex-direction:column;gap:3px}
 .hc-title{font-weight:800;font-size:14px;color:#333;text-transform:uppercase}
 .hc-date{font-size:11px;color:#888}
@@ -279,75 +276,59 @@ body.sub-page{padding-bottom:0}
 .hc-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .hc-tag{background:#111;color:#fff;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700}
 
-/* Modals */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000;display:none;align-items:center;justify-content:center}
 .modal.active{display:flex}
-.modal-box{background:#fff;width:90%;max-width:350px;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.modal-box{background:#fff;width:90%;max-width:350px;border-radius:12px;overflow:hidden}
 .popup-header-yellow{background:#FFD54F;padding:15px;text-align:center;position:relative}
 .popup-title{font-weight:900;font-size:18px;color:#000;text-transform:uppercase}
 .popup-subtitle{font-size:11px;color:#444;margin-top:2px}
-.popup-close-btn{position:absolute;top:-15px;left:50%;transform:translateX(-50%) translateY(-50%);background:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#555;box-shadow:0 2px 5px rgba(0,0,0,.2);cursor:pointer;z-index:5}
+.popup-close-btn{position:absolute;top:-15px;left:50%;transform:translateX(-50%) translateY(-50%);background:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#555;cursor:pointer;z-index:5}
 .popup-content{padding:20px;background:#fff;text-align:center}
-.prize-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;color:#555;justify-content:flex-start}
-.prize-icon{width:16px;text-align:center}
+.prize-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;color:#555}
 .warning-popup-icon{font-size:40px;color:#FF5722;margin-bottom:15px}
 .warning-popup-btn{background:#FF5722;color:#fff;border:none;padding:10px 25px;border-radius:5px;font-weight:bold;margin-top:15px;cursor:pointer}
-.startup-modal-box{background:#fff;border-radius:15px;padding:25px;width:85%;max-width:320px;text-align:left}
+.startup-modal-box{background:#fff;border-radius:15px;padding:25px;width:85%;max-width:320px}
 .startup-content{font-size:14px;color:#333;line-height:1.6;margin-bottom:20px}
 .startup-btn{background:#ff9800;color:#fff;font-weight:800;font-size:16px;width:100%;padding:12px;border:none;border-radius:30px;cursor:pointer}
 
-/* Refer */
-.refer-page-container{display:flex;flex-direction:column;min-height:100vh;background:#fff}
-.refer-header{background:#1a1a1a;padding:40px 20px 20px;text-align:center;border-bottom-left-radius:20px;border-bottom-right-radius:20px}
-.refer-avatar-circle{width:120px;height:120px;background:#90CAF9;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;border:4px solid #fff;overflow:hidden}
-.refer-avatar-circle img{width:100%;height:100%;object-fit:cover}
-.refer-title{color:#FFB300;font-weight:800;font-size:22px;text-transform:uppercase;margin-bottom:10px;letter-spacing:1px}
-.refer-desc{color:#fff;font-size:14px;line-height:1.6;opacity:.9}
-.refer-body{padding:30px 20px;text-align:center;flex:1;background:#fff}
-.refer-label{font-size:18px;font-weight:800;color:#000;margin-bottom:15px;text-transform:uppercase}
-.refer-code-box{background:#FFCA28;border:2px dashed #000;padding:15px;font-size:20px;font-weight:900;color:#000;display:inline-block;margin-bottom:30px;letter-spacing:1px;min-width:250px;cursor:pointer}
-.refer-btn-fixed{background:#673AB7;color:#fff;font-size:18px;font-weight:800;padding:15px;width:90%;border:none;border-radius:8px;text-transform:uppercase;cursor:pointer;margin-bottom:20px;box-shadow:0 4px 10px rgba(103,58,183,.3)}
-
-/* Nav */
 .back-nav{padding:15px;color:#000;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #eee;font-size:16px;width:100%;position:sticky;top:0;z-index:100}
-.back-nav.dark-mode{background:#000;color:#fff;border-bottom:1px solid #333}
+.back-nav.dark-mode{background:#000;color:#fff}
 .hidden{display:none!important}
 .empty-msg{text-align:center;padding:30px;color:#999;font-weight:600}
 
-/* Tab Bar */
 .tab-bar{position:fixed;bottom:0;left:0;width:100%;height:65px;background:#fff;display:flex;justify-content:space-around;align-items:center;box-shadow:0 -2px 10px rgba(0,0,0,.05);z-index:1000;border-top:1px solid #f0f0f0}
-.tab-item{display:flex;flex-direction:column;align-items:center;width:20%;color:#000;cursor:pointer}
+.tab-item{display:flex;flex-direction:column;align-items:center;width:20%;cursor:pointer}
 .tab-icon-box{display:flex;justify-content:center;align-items:center;margin-bottom:2px;transition:all .2s}
 .tab-item img{width:24px;height:24px}
 .tab-item span{font-size:10px;margin-top:2px;font-weight:600;color:#555}
 .tab-item.active span{font-weight:900;color:#000}
 .tab-item.active .tab-icon-box{background:var(--primary-light);width:60px;height:32px;border-radius:16px}
 
-/* FAB */
-.fab-telegram{position:fixed;bottom:80px;right:20px;width:50px;height:50px;border-radius:50%;box-shadow:0 4px 10px rgba(0,0,0,.2);z-index:999;cursor:pointer;background:var(--primary-light);padding:5px}
+.fab-telegram{position:fixed;bottom:80px;right:20px;width:50px;height:50px;border-radius:50%;z-index:999;cursor:pointer;background:var(--primary-light);padding:5px}
 .fab-telegram img{width:100%;height:100%}
 </style>
 </head>
 <body>
 
-<!-- Splash -->
+<!-- ========== FAST LOADING SPLASH ========== -->
 <div id="app-splash">
-  <div class="splash-logo-box"><img id="splash-logo" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Logo"></div>
-  <div class="splash-app-name" id="splash-app-name">Tournament App</div>
-  <div class="splash-version">2.0</div>
-  <div class="splash-bottom-area">
-    <div class="splash-welcome">Welcome back!</div>
-    <div class="splash-line"></div>
-    <div class="splash-dots-container"><div class="splash-dot"></div><div class="splash-dot"></div><div class="splash-dot"></div></div>
+  <div class="splash-logo-box">
+    <img id="splash-logo" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Logo">
   </div>
-  <span class="particle" style="left:10%;animation-duration:5s;"></span>
-  <span class="particle" style="left:20%;animation-duration:7s;animation-delay:1s;"></span>
-  <span class="particle" style="left:35%;animation-duration:6s;animation-delay:2s;"></span>
-  <span class="particle" style="left:50%;animation-duration:8s;"></span>
-  <span class="particle" style="left:65%;animation-duration:5s;animation-delay:1.5s;"></span>
-  <span class="particle" style="left:80%;animation-duration:9s;animation-delay:.5s;"></span>
-  <span class="particle" style="left:90%;animation-duration:6s;"></span>
+  <div class="splash-app-name" id="splash-app-name">Tournament App</div>
+  <div class="splash-version">v2.0</div>
+  
+  <div class="splash-progress"><div class="splash-progress-fill" id="splash-progress"></div></div>
+  <div class="splash-status" id="splash-status">Initializing...</div>
+  <div class="splash-dots">
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+  </div>
 </div>
+
+<!-- ========== MAIN APP (hidden until ready) ========== -->
+<div id="main-app">
 
 <div id="global-loader"><div class="spinner"></div></div>
 
@@ -397,25 +378,22 @@ body.sub-page{padding-bottom:0}
     <div id="slider-dots" class="slider-dots"></div>
   </div>
   <div class="home-content-wrapper">
-    <div class="marquee-container"><div id="dynamic-notice">Welcome to Tournament App! Join matches and win big prizes.</div></div>
+    <div class="marquee-container"><div id="dynamic-notice">Welcome to Tournament App!</div></div>
     <div class="category-title">GAME CATEGORIES</div>
     <div id="dynamic-category-list" class="category-grid"></div>
   </div>
 </section>
 
-<!-- My Matches -->
 <section id="tab-mymatches-view" class="app-section">
   <h2 style="margin-bottom:15px;font-weight:900;color:#333;padding:15px;">My Matches</h2>
   <div id="mymatches-container"></div>
 </section>
 
-<!-- Result -->
 <section id="tab-result-view" class="app-section">
   <h2 style="margin-bottom:15px;font-weight:900;color:#333;padding:15px;">Match Results</h2>
   <div id="result-container" style="padding:0 15px;"></div>
 </section>
 
-<!-- Profile -->
 <section id="tab-profile-view" class="app-section" style="padding:0;">
   <div class="profile-header-bg">
     <div class="profile-avatar-box"><img id="profile-avatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png"></div>
@@ -440,7 +418,6 @@ body.sub-page{padding-bottom:0}
   </div>
 </section>
 
-<!-- Matches view -->
 <section id="matches-view" class="app-section">
   <div class="back-nav" onclick="window.showTab('home')"><i class="fas fa-arrow-left"></i> Back to Home</div>
   <div class="match-tabs-container">
@@ -451,7 +428,6 @@ body.sub-page{padding-bottom:0}
   <div id="matches-container" style="padding:15px;"></div>
 </section>
 
-<!-- Edit Profile -->
 <section id="edit-profile-view" class="app-section">
   <div class="back-nav dark-mode" onclick="window.showTab('profile')"><i class="fas fa-arrow-left"></i> My Profile</div>
   <div class="ep-container">
@@ -476,24 +452,20 @@ body.sub-page{padding-bottom:0}
   </div>
 </section>
 
-<!-- Developer -->
 <section id="developer-view" class="app-section">
   <div class="back-nav" onclick="window.showTab('profile')"><i class="fas fa-arrow-left"></i> Developer</div>
-  <div class="dev-page">
-    <div class="dev-main-text">টুর্নামেন্ট অ্যাপ বিক্রি হচ্ছে</div>
-    <div class="dev-desc">আমরা তৈরি করে দিচ্ছি আপনার নিজস্ব Android Tournament App এবং Website Tournament System।</div>
-    <ul class="dev-features">
-      <li><i class="fas fa-check"></i> Automatic Payment System</li>
-      <li><i class="fas fa-check"></i> Admin System</li>
-      <li><i class="fas fa-check"></i> Moderator Panel</li>
-      <li><i class="fas fa-check"></i> সম্পূর্ণ কাস্টম ডিজাইন</li>
-    </ul>
-    <div class="dev-price">💰 শুরু মাত্র ২৫,০০০ টাকা থেকে!</div>
-    <a href="https://t.me/DV_IASAN" target="_blank" class="dev-link">https://t.me/DV_IASAN</a>
+  <div style="padding:20px;">
+    <div style="font-size:18px;font-weight:800;color:#333;margin-bottom:10px;">টুর্নামেন্ট অ্যাপ বিক্রি হচ্ছে</div>
+    <div style="font-size:14px;color:#555;line-height:1.5;margin-bottom:15px;">আমরা তৈরি করে দিচ্ছি আপনার নিজস্ব Android Tournament App এবং Website Tournament System।</div>
+    <div style="font-size:14px;font-weight:600;color:#333;margin-bottom:8px;"><i class="fas fa-check"></i> Automatic Payment System</div>
+    <div style="font-size:14px;font-weight:600;color:#333;margin-bottom:8px;"><i class="fas fa-check"></i> Admin System</div>
+    <div style="font-size:14px;font-weight:600;color:#333;margin-bottom:8px;"><i class="fas fa-check"></i> Moderator Panel</div>
+    <div style="font-size:14px;font-weight:600;color:#333;margin-bottom:20px;"><i class="fas fa-check"></i> সম্পূর্ণ কাস্টম ডিজাইন</div>
+    <div style="font-size:16px;font-weight:800;color:#D32F2F;margin-bottom:20px;">💰 শুরু মাত্র ২৫,০০০ টাকা থেকে!</div>
+    <a href="https://t.me/DV_IASAN" target="_blank" style="font-size:14px;font-weight:700;color:#673AB7;">https://t.me/DV_IASAN</a>
   </div>
 </section>
 
-<!-- Match Details -->
 <section id="match-details-view" class="app-section">
   <div class="back-nav" onclick="window.showTab('mymatches')"><i class="fas fa-arrow-left"></i> Match Details</div>
   <div class="md-info-card">
@@ -507,13 +479,11 @@ body.sub-page{padding-bottom:0}
   </div>
 </section>
 
-<!-- Result Details -->
 <section id="result-details-view" class="app-section">
   <div class="back-nav dark-mode" onclick="window.showTab('result')"><i class="fas fa-arrow-left"></i> Results</div>
   <div id="rd-container"></div>
 </section>
 
-<!-- Join Match -->
 <section id="join-match-view" class="app-section">
   <div class="back-nav" onclick="window.closeJoinPage()"><i class="fas fa-arrow-left"></i> Match Joining</div>
   <div class="join-card">
@@ -527,7 +497,6 @@ body.sub-page{padding-bottom:0}
   <button class="join-btn-full" onclick="window.confirmJoin()">Join Now!</button>
 </section>
 
-<!-- Wallet -->
 <section id="wallet-view" class="app-section">
   <div class="wallet-redesign-container">
     <div class="back-nav dark-mode" onclick="window.showTab('profile')"><i class="fas fa-arrow-left"></i> My Wallet</div>
@@ -553,7 +522,6 @@ body.sub-page{padding-bottom:0}
   </div>
 </section>
 
-<!-- Add Money -->
 <section id="add-money-view" class="app-section">
   <div class="back-nav" onclick="window.navigateSub('wallet')"><i class="fas fa-arrow-left"></i> Add Money</div>
   <div class="am-method-grid">
@@ -564,7 +532,7 @@ body.sub-page{padding-bottom:0}
   <div class="am-content-container">
     <div id="content-bkash" class="am-box bkash">
       <div class="am-title">ট্রানজেকশন আইডি দিন</div>
-      <input type="number" id="amt-bkash" class="am-input am-amount-input" placeholder="Amount (৳)">
+      <input type="number" id="amt-bkash" class="am-input" placeholder="Amount (৳)" style="background:rgba(0,0,0,.25);margin-bottom:10px">
       <input type="text" id="trx-bkash" class="am-input" placeholder="ট্রানজেকশন আইডি দিন">
       <ul class="am-list">
         <li>*247# ডায়াল করে bKash মেনুতে যান</li>
@@ -574,7 +542,7 @@ body.sub-page{padding-bottom:0}
     </div>
     <div id="content-rocket" class="am-box rocket" style="display:none;">
       <div class="am-title">ট্রানজেকশন আইডি দিন</div>
-      <input type="number" id="amt-rocket" class="am-input am-amount-input" placeholder="Amount (৳)">
+      <input type="number" id="amt-rocket" class="am-input" placeholder="Amount (৳)" style="background:rgba(0,0,0,.25);margin-bottom:10px">
       <input type="text" id="trx-rocket" class="am-input" placeholder="ট্রানজেকশন আইডি দিন">
       <ul class="am-list">
         <li>*322# ডায়াল করে Rocket মেনুতে যান</li>
@@ -584,7 +552,7 @@ body.sub-page{padding-bottom:0}
     </div>
     <div id="content-nagad" class="am-box nagad" style="display:none;">
       <div class="am-title">ট্রানজেকশন আইডি দিন</div>
-      <input type="number" id="amt-nagad" class="am-input am-amount-input" placeholder="Amount (৳)">
+      <input type="number" id="amt-nagad" class="am-input" placeholder="Amount (৳)" style="background:rgba(0,0,0,.25);margin-bottom:10px">
       <input type="text" id="trx-nagad" class="am-input" placeholder="ট্রানজেকশন আইডি দিন">
       <ul class="am-list">
         <li>*167# ডায়াল করে Nagad মেনুতে যান</li>
@@ -596,12 +564,11 @@ body.sub-page{padding-bottom:0}
   </div>
 </section>
 
-<!-- Withdraw -->
 <section id="withdraw-view" class="app-section">
   <div class="back-nav dark-mode" onclick="window.navigateSub('wallet')"><i class="fas fa-arrow-left"></i> Withdraw Money</div>
   <div class="withdraw-new-container">
     <div class="withdraw-balance-card">
-      <div class="wb-icon"><img src="https://cdn-icons-png.flaticon.com/512/855/855279.png"></div>
+      <div class="wb-icon"><img src="https://cdn-icons-png.flaticon.com/512/855/855279.png" width="40"></div>
       <div class="wb-label">Available Balance</div>
       <div class="wb-amount">BDT <span id="withdraw-available">0</span></div>
     </div>
@@ -624,37 +591,33 @@ body.sub-page{padding-bottom:0}
   </div>
 </section>
 
-<!-- History -->
 <section id="history-view" class="app-section">
   <div class="back-nav" onclick="window.navigateSub('wallet')"><i class="fas fa-arrow-left"></i> Transactions</div>
   <div id="history-list" style="background:#f9f9f9;min-height:100vh;"></div>
 </section>
 
-<!-- Notifications -->
 <section id="notifications-view" class="app-section">
   <div class="back-nav" onclick="window.showTab('profile')"><i class="fas fa-arrow-left"></i> Notifications</div>
   <div id="notif-list-container" style="background:#fff;"></div>
 </section>
 
-<!-- Refer -->
 <section id="refer-view" class="app-section">
-  <div class="refer-page-container">
-    <div class="refer-header">
-      <div class="refer-avatar-circle"><img src="https://cdn-icons-png.flaticon.com/512/3233/3233483.png" alt="Team"></div>
-      <div class="refer-title">REFER MORE TO EARN MORE!</div>
-      <div class="refer-desc">আপনি যখন কাউকে আপনার রেফার কোড দিয়ে রেফার করবেন, তখন উক্ত ইউজার প্রথমবার ১০০ টাকা বা তার বেশি ডিপোজিট করলে আপনি ১০ টাকা পাবেন।</div>
+  <div style="min-height:100vh;background:#fff">
+    <div style="background:#1a1a1a;padding:40px 20px 20px;text-align:center;border-radius:0 0 20px 20px">
+      <div style="width:120px;height:120px;background:#90CAF9;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;border:4px solid #fff;overflow:hidden"><img src="https://cdn-icons-png.flaticon.com/512/3233/3233483.png" style="width:100%;height:100%;object-fit:cover"></div>
+      <div style="color:#FFB300;font-weight:800;font-size:22px;text-transform:uppercase;margin-bottom:10px;">REFER MORE TO EARN MORE!</div>
+      <div style="color:#fff;font-size:14px;line-height:1.6;opacity:.9">আপনি যখন কাউকে আপনার রেফার কোড দিয়ে রেফার করবেন, তখন উক্ত ইউজার প্রথমবার ১০০ টাকা বা তার বেশি ডিপোজিট করলে আপনি ১০ টাকা পাবেন।</div>
     </div>
-    <div class="refer-body">
-      <div class="refer-label">YOUR PROMO CODE</div>
-      <div class="refer-code-box" id="refer-code-display" onclick="window.copyToClipboard('refer-code-display')">Loading...</div>
-      <button class="refer-btn-fixed" onclick="window.copyToClipboard('refer-code-display')">REFER NOW</button>
+    <div style="padding:30px 20px;text-align:center">
+      <div style="font-size:18px;font-weight:800;color:#000;margin-bottom:15px;text-transform:uppercase">YOUR PROMO CODE</div>
+      <div id="refer-code-display" style="background:#FFCA28;border:2px dashed #000;padding:15px;font-size:20px;font-weight:900;color:#000;display:inline-block;margin-bottom:30px;letter-spacing:1px;min-width:250px;cursor:pointer" onclick="window.copyToClipboard('refer-code-display')">Loading...</div>
+      <button style="background:#673AB7;color:#fff;font-size:18px;font-weight:800;padding:15px;width:90%;border:none;border-radius:8px;text-transform:uppercase;cursor:pointer" onclick="window.copyToClipboard('refer-code-display')">REFER NOW</button>
     </div>
   </div>
 </section>
 
 </main>
 
-<!-- Tab Bar -->
 <div class="tab-bar hidden">
   <div class="tab-item" onclick="window.showTab('shop')" id="nav-shop"><div class="tab-icon-box"><img src="https://img.icons8.com/?size=100&id=x5pyLTwajYMT&format=png&color=000000"></div><span>Shop</span></div>
   <div class="tab-item active" onclick="window.showTab('home')" id="nav-home"><div class="tab-icon-box"><img src="https://img.icons8.com/?size=100&id=cdTzm4ndoVu4&format=png&color=000000"></div><span>Play</span></div>
@@ -672,36 +635,35 @@ body.sub-page{padding-bottom:0}
   </div>
 </div>
 
-<!-- Prize Modal -->
 <div id="prize-modal" class="modal">
-  <div class="modal-box" style="overflow:visible;">
-    <div style="position:relative;"><div class="popup-close-btn" onclick="document.getElementById('prize-modal').classList.remove('active')">X</div></div>
-    <div class="popup-header-yellow"><div class="popup-title">TOTAL WINPRIZE</div><div class="popup-subtitle" id="prize-modal-subtitle">Match Name</div></div>
+  <div class="modal-box" style="overflow:visible">
+    <div style="position:relative"><div class="popup-close-btn" onclick="document.getElementById('prize-modal').classList.remove('active')">X</div></div>
+    <div class="popup-header-yellow"><div class="popup-title">TOTAL WINPRIZE</div><div class="popup-subtitle" id="prize-modal-subtitle">Match</div></div>
     <div class="popup-content" id="prize-list-content"></div>
   </div>
 </div>
 
-<!-- Room Modal -->
 <div id="room-modal" class="modal">
-  <div class="modal-box" style="overflow:visible;">
-    <div style="position:relative;"><div class="popup-close-btn" onclick="document.getElementById('room-modal').classList.remove('active')">X</div></div>
-    <div class="popup-header-yellow"><div class="popup-title">ROOM DETAILS</div><div class="popup-subtitle">Match Room Information</div></div>
-    <div class="popup-content" style="text-align:center;">
-      <div style="margin-bottom:15px;"><span style="font-size:12px;color:#888;">Room ID</span><br><span style="font-size:24px;font-weight:900;color:#333;" id="popup-room-id">--</span><button class="am-copy-btn" style="margin:5px auto;" onclick="window.copyToClipboard('popup-room-id')">COPY</button></div>
-      <div><span style="font-size:12px;color:#888;">Password</span><br><span style="font-size:24px;font-weight:900;color:#333;" id="popup-room-pass">--</span><button class="am-copy-btn" style="margin:5px auto;" onclick="window.copyToClipboard('popup-room-pass')">COPY</button></div>
+  <div class="modal-box" style="overflow:visible">
+    <div style="position:relative"><div class="popup-close-btn" onclick="document.getElementById('room-modal').classList.remove('active')">X</div></div>
+    <div class="popup-header-yellow"><div class="popup-title">ROOM DETAILS</div><div class="popup-subtitle">Match Info</div></div>
+    <div class="popup-content" style="text-align:center">
+      <div style="margin-bottom:15px"><span style="font-size:12px;color:#888">Room ID</span><br><span style="font-size:24px;font-weight:900;color:#333" id="popup-room-id">--</span><br><button class="am-copy-btn" style="margin:5px auto" onclick="window.copyToClipboard('popup-room-id')">COPY</button></div>
+      <div><span style="font-size:12px;color:#888">Password</span><br><span style="font-size:24px;font-weight:900;color:#333" id="popup-room-pass">--</span><br><button class="am-copy-btn" style="margin:5px auto" onclick="window.copyToClipboard('popup-room-pass')">COPY</button></div>
     </div>
   </div>
 </div>
 
-<!-- Join Warning -->
 <div id="join-warning-modal" class="modal">
-  <div class="modal-box" style="text-align:center;padding:30px;">
+  <div class="modal-box" style="text-align:center;padding:30px">
     <i class="fas fa-info-circle warning-popup-icon"></i>
-    <h3 style="margin-bottom:10px;">ম্যাচে জয়েন করুন</h3>
-    <p style="color:#666;font-size:14px;margin-bottom:20px;">আপনি এই ম্যাচে জয়েন করেননি</p>
+    <h3 style="margin-bottom:10px">ম্যাচে জয়েন করুন</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:20px">আপনি এই ম্যাচে জয়েন করেননি</p>
     <button class="warning-popup-btn" onclick="document.getElementById('join-warning-modal').classList.remove('active')">ঠিক আছে</button>
   </div>
 </div>
+
+</div><!-- /main-app -->
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script type="module">
@@ -709,7 +671,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getDatabase, ref, set, onValue, push, update, get, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-// ===== YOUR NEW FIREBASE CONFIG =====
+// ===== FIREBASE CONFIG =====
 const firebaseConfig = {
   apiKey: "AIzaSyAV9XwfLSZIHIZrOPKGnnsSUBetqboqFPw",
   authDomain: "sojib-xmod.firebaseapp.com",
@@ -717,14 +679,14 @@ const firebaseConfig = {
   projectId: "sojib-xmod",
   storageBucket: "sojib-xmod.firebasestorage.app",
   messagingSenderId: "137389787618",
-  appId: "1:137389787618:web:61f46be46cc55a986e11bb",
-  measurementId: "G-H3V3G1XQN2"
+  appId: "1:137389787618:web:61f46be46cc55a986e11bb"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
 
+// ===== GLOBAL STATE =====
 let currentUser = null;
 let depositBal = 0, winningBal = 0;
 let activeCategories = {};
@@ -739,81 +701,188 @@ let shopLink = "";
 let currentPayMethod = 'bkash';
 let allParticipants = {};
 
-// Expose to window
-Object.assign(window, { emailLogin, emailRegister, handleLogout, toggleAuthMode, copyToClipboard, openVideo, openSupport, switchPayTab, submitWithdraw, saveProfile, confirmJoin, prepJoin, checkRoom, openPrizePool, showTab, navigateSub, openCategory, filterMatchTab, selectWithdrawMethod, openShopLink, triggerVerify, openMatchDetails, openResultDetails, closeJoinPage });
+// ===== LOADING PROGRESS TRACKING =====
+const loadState = {
+  authDone: false,
+  categories: false,
+  matches: false,
+  settings: false,
+  participants: false
+};
+const TOTAL_LOADS = 5;
+let loadedCount = 0;
 
-window.onload = () => initData();
-
-function initData() {
-  // Categories
-  onValue(ref(db, 'categories'), s => {
-    const d = s.val();
-    if(d) {
-      activeCategories = d;
-      const c = document.getElementById('dynamic-category-list');
-      c.innerHTML = "";
-      Object.entries(d).forEach(([k,v]) => {
-        c.innerHTML += `<div class="cat-card-new" onclick="window.openCategory('${k}')"><img src="${v.img}" class="cat-card-img"><div class="cat-card-info"><div class="cat-card-title">${v.name}</div><div class="cat-card-count" id="count-${k}">0 matches found</div></div></div>`;
-      });
-      updateCounts();
-    }
-  });
-
-  // Matches
-  onValue(ref(db, 'matches'), s => {
-    rawMatches = [];
-    const d = s.val();
-    if(d) Object.entries(d).forEach(([k,v]) => rawMatches.push({dbKey:k, ...v}));
-    updateCounts();
-    if(document.getElementById('matches-view').classList.contains('active')) filterMatchTab(currentMatchFilter);
-    if(document.getElementById('tab-mymatches-view').classList.contains('active')) loadMyMatches();
-    loadResults();
-  });
-
-  onValue(ref(db, 'match_participants'), s => { allParticipants = s.val() || {}; calculateJoinedMatches(); });
-
-  onValue(ref(db, 'app_settings'), s => {
-    const d = s.val();
-    if(d) {
-      if(d.app_name) document.getElementById('splash-app-name').innerText = d.app_name;
-      if(d.app_logo) document.getElementById('splash-logo').src = d.app_logo;
-      if(d.notice) document.getElementById('dynamic-notice').innerText = d.notice;
-      if(d.bkash_number) document.getElementById('bkash-num-display').innerText = d.bkash_number;
-      if(d.nagad_number) document.getElementById('nagad-num-display').innerText = d.nagad_number;
-      if(d.rocket_number) document.getElementById('rocket-num-display').innerText = d.rocket_number;
-      videoLinks.addMoney = d.how_to_add_money_link || '';
-      videoLinks.getRoom = d.how_to_get_room_id_link || '';
-      videoLinks.howPlay = d.how_to_play_link || '';
-      supportLink = d.support_link || '';
-      shopLink = d.shop_link || '';
-      if(d.show_popup && d.popup_text) {
-        document.getElementById('startup-popup-content').innerHTML = d.popup_text.replace(/\n/g, '<br>');
-        setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 1500);
-      }
-      if(d.banners) {
-        const w = document.getElementById('banner-slider-wrapper');
-        const dots = document.getElementById('slider-dots');
-        w.innerHTML = ""; dots.innerHTML = "";
-        const banners = Object.values(d.banners);
-        if(banners.length) {
-          banners.forEach((b,i) => {
-            const clickAttr = b.link ? `onclick="window.open('${b.link}','_blank')"` : "";
-            w.innerHTML += `<div class="slide" ${clickAttr}><img src="${b.img}"></div>`;
-            dots.innerHTML += `<div class="dot ${i===0?'active':''}"></div>`;
-          });
-          initSlider();
-        }
-      }
-    }
-    setTimeout(() => {
-      const splash = document.getElementById('app-splash');
-      if(splash) { splash.style.opacity = '0'; setTimeout(() => splash.style.display = 'none', 500); }
-    }, 3000);
-  });
-
-  startTimers();
+function setProgress(msg, pct) {
+  const fill = document.getElementById('splash-progress');
+  const status = document.getElementById('splash-status');
+  if(fill) fill.style.width = pct + '%';
+  if(status) status.textContent = msg;
 }
 
+function markLoaded(key, label) {
+  if(loadState[key]) return;
+  loadState[key] = true;
+  loadedCount++;
+  const pct = Math.round((loadedCount / TOTAL_LOADS) * 100);
+  setProgress(label + ' (' + loadedCount + '/' + TOTAL_LOADS + ')', pct);
+  checkAllLoaded();
+}
+
+function checkAllLoaded() {
+  // All 5 sections loaded AND auth checked
+  if(loadedCount >= TOTAL_LOADS && loadState.authDone) {
+    setProgress('Ready!', 100);
+    setTimeout(showMainApp, 200);
+  }
+}
+
+function showMainApp() {
+  const splash = document.getElementById('app-splash');
+  const mainApp = document.getElementById('main-app');
+  if(splash) splash.classList.add('hide');
+  if(mainApp) mainApp.classList.add('show');
+  setTimeout(() => {
+    if(splash) splash.style.display = 'none';
+    // Now decide: login screen or app?
+    applyAuthUI();
+  }, 350);
+}
+
+function applyAuthUI() {
+  if(currentUser) {
+    document.getElementById('auth-view').classList.remove('active');
+    document.getElementById('main-content').style.display = 'block';
+    document.querySelector('.tab-bar').classList.remove('hidden');
+    showTab('home');
+  } else {
+    document.getElementById('main-content').style.display = 'none';
+    document.querySelector('.tab-bar').classList.add('hidden');
+    document.getElementById('auth-view').classList.add('active');
+    toggleAuthMode('login');
+  }
+}
+
+// ===== EXPOSE TO WINDOW =====
+Object.assign(window, {
+  emailLogin, emailRegister, handleLogout, toggleAuthMode, copyToClipboard,
+  openSupport, switchPayTab, submitWithdraw, saveProfile, confirmJoin,
+  prepJoin, checkRoom, openPrizePool, showTab, navigateSub, openCategory,
+  filterMatchTab, selectWithdrawMethod, openShopLink, triggerVerify,
+  openMatchDetails, openResultDetails, closeJoinPage
+});
+
+// ===== INIT: START LISTENERS =====
+setProgress('Connecting to server...', 5);
+
+// Auth state listener (runs first, but we wait for all data)
+onAuthStateChanged(auth, u => {
+  currentUser = u;
+  loadState.authDone = true;
+  loadedCount++;
+  const pct = Math.round((loadedCount / TOTAL_LOADS) * 100);
+  setProgress('Authenticated (' + loadedCount + '/' + TOTAL_LOADS + ')', pct);
+  checkAllLoaded();
+  
+  if(u) {
+    // Set profile info
+    document.getElementById('profile-name').innerText = u.displayName || 'User';
+    document.getElementById('profile-email').innerText = u.email;
+    document.getElementById('ep-name-display').innerText = u.displayName || 'User';
+    document.getElementById('ep-email-display').innerText = u.email;
+    document.getElementById('ep-username').value = u.displayName || '';
+    document.getElementById('ep-email').value = u.email;
+    document.getElementById('refer-code-display').innerText = u.uid.substring(0,6).toUpperCase();
+    
+    // Listen to user balance
+    onValue(ref(db, 'users/' + u.uid), s => {
+      const d = s.val();
+      if(d) {
+        depositBal = d.deposit || 0;
+        winningBal = d.winning || 0;
+        document.getElementById('profile-bal-dep').innerText = depositBal;
+        document.getElementById('profile-bal-win').innerText = winningBal;
+        document.getElementById('wallet-balance-display').innerText = (depositBal + winningBal);
+        document.getElementById('withdraw-available').innerText = winningBal;
+        if(d.phone) document.getElementById('ep-phone').value = d.phone;
+      }
+    });
+  }
+});
+
+// Categories
+onValue(ref(db, 'categories'), s => {
+  const d = s.val();
+  if(d) {
+    activeCategories = d;
+    const c = document.getElementById('dynamic-category-list');
+    c.innerHTML = "";
+    Object.entries(d).forEach(([k,v]) => {
+      c.innerHTML += `<div class="cat-card-new" onclick="window.openCategory('${k}')"><img src="${v.img}" class="cat-card-img" loading="lazy"><div class="cat-card-info"><div class="cat-card-title">${v.name}</div><div class="cat-card-count" id="count-${k}">0 matches found</div></div></div>`;
+    });
+    updateCounts();
+  }
+  markLoaded('categories', 'Categories');
+});
+
+// Matches
+onValue(ref(db, 'matches'), s => {
+  rawMatches = [];
+  const d = s.val();
+  if(d) Object.entries(d).forEach(([k,v]) => rawMatches.push({dbKey:k, ...v}));
+  updateCounts();
+  if(document.getElementById('matches-view').classList.contains('active')) filterMatchTab(currentMatchFilter);
+  if(document.getElementById('tab-mymatches-view').classList.contains('active')) loadMyMatches();
+  loadResults();
+  markLoaded('matches', 'Matches');
+});
+
+// Participants
+onValue(ref(db, 'match_participants'), s => {
+  allParticipants = s.val() || {};
+  calculateJoinedMatches();
+  markLoaded('participants', 'Participants');
+});
+
+// App settings
+onValue(ref(db, 'app_settings'), s => {
+  const d = s.val();
+  if(d) {
+    if(d.app_name) { document.getElementById('splash-app-name').innerText = d.app_name; document.title = d.app_name; }
+    if(d.app_logo) document.getElementById('splash-logo').src = d.app_logo;
+    if(d.notice) document.getElementById('dynamic-notice').innerText = d.notice;
+    if(d.bkash_number) document.getElementById('bkash-num-display').innerText = d.bkash_number;
+    if(d.nagad_number) document.getElementById('nagad-num-display').innerText = d.nagad_number;
+    if(d.rocket_number) document.getElementById('rocket-num-display').innerText = d.rocket_number;
+    videoLinks.addMoney = d.how_to_add_money_link || '';
+    videoLinks.getRoom = d.how_to_get_room_id_link || '';
+    videoLinks.howPlay = d.how_to_play_link || '';
+    supportLink = d.support_link || '';
+    shopLink = d.shop_link || '';
+    if(d.show_popup && d.popup_text) {
+      document.getElementById('startup-popup-content').innerHTML = d.popup_text.replace(/\n/g, '<br>');
+      setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
+    }
+    if(d.banners) {
+      const w = document.getElementById('banner-slider-wrapper');
+      const dots = document.getElementById('slider-dots');
+      w.innerHTML = ""; dots.innerHTML = "";
+      const banners = Object.values(d.banners);
+      if(banners.length) {
+        banners.forEach((b,i) => {
+          const clickAttr = b.link ? `onclick="window.open('${b.link}','_blank')"` : "";
+          w.innerHTML += `<div class="slide" ${clickAttr}><img src="${b.img}" loading="lazy"></div>`;
+          dots.innerHTML += `<div class="dot ${i===0?'active':''}"></div>`;
+        });
+        initSlider();
+      }
+    }
+  }
+  markLoaded('settings', 'Settings');
+});
+
+startTimers();
+
+// ===== HELPERS =====
 function calculateJoinedMatches() {
   userJoinedMatches = [];
   if(allParticipants && currentUser) {
@@ -822,8 +891,6 @@ function calculateJoinedMatches() {
       if(parts.some(p => p.joinedBy === currentUser.uid)) userJoinedMatches.push(mk);
     });
   }
-  if(document.getElementById('matches-view').classList.contains('active')) filterMatchTab(currentMatchFilter);
-  if(document.getElementById('tab-mymatches-view').classList.contains('active')) loadMyMatches();
 }
 
 function updateCounts() {
@@ -869,7 +936,7 @@ function showTab(t) {
     if(t === 'mymatches') loadMyMatches();
     if(t === 'result') loadResults();
     toggleLoader(false);
-  }, 300);
+  }, 200);
 }
 
 function navigateSub(t) {
@@ -893,7 +960,7 @@ function navigateSub(t) {
       document.getElementById('ep-email').value = currentUser.email || '';
     }
     toggleLoader(false);
-  }, 300);
+  }, 200);
 }
 
 function selectWithdrawMethod(el, method) {
@@ -965,7 +1032,7 @@ function createMatchCardHTML(m, type) {
   return `
   <div class="match-card" onclick="${type === 'result' ? `window.openResultDetails('${m.dbKey}')` : `window.openMatchDetails('${m.dbKey}')`}">
     <div class="mc-header">
-      <img src="${catImg}" class="mc-thumb">
+      <img src="${catImg}" class="mc-thumb" loading="lazy">
       <div class="mc-header-info">
         <div class="mc-title-row">${m.title} | Mobile | Regular</div>
         <div class="mc-date-row">${m.time}</div>
@@ -1013,12 +1080,12 @@ function openMatchDetails(key) {
     let parts = [];
     if(allParticipants[key]) parts = Object.values(allParticipants[key]);
     document.getElementById('md-count').innerText = `${parts.length}/${m.total || 48}`;
-    if(!parts.length) pList.innerHTML = `<div style="text-align:center;padding:20px;color:#999;">No participants joined yet.</div>`;
+    if(!parts.length) pList.innerHTML = `<div style="text-align:center;padding:20px;color:#999;">No participants yet.</div>`;
     else parts.forEach((p, idx) => {
       pList.innerHTML += `<div class="md-p-row"><div style="width:10%">${idx+1}</div><div style="width:50%">${p.ign || 'Unknown'}</div><div style="width:20%;text-align:center;">${p.kills || 0}</div><div style="width:20%;text-align:right;">${p.win || 0}</div></div>`;
     });
     toggleLoader(false);
-  }, 300);
+  }, 200);
 }
 
 function openResultDetails(key) {
@@ -1057,7 +1124,7 @@ function openResultDetails(key) {
         ${fullHTML}
       </div>`;
     toggleLoader(false);
-  }, 300);
+  }, 200);
 }
 
 function openPrizePool(key) {
@@ -1278,44 +1345,6 @@ function startTimers() {
   }, 1000);
 }
 
-onAuthStateChanged(auth, u => {
-  if(u) {
-    currentUser = u;
-    document.getElementById('profile-name').innerText = u.displayName || 'User';
-    document.getElementById('profile-email').innerText = u.email;
-    document.getElementById('ep-name-display').innerText = u.displayName || 'User';
-    document.getElementById('ep-email-display').innerText = u.email;
-    document.getElementById('ep-username').value = u.displayName || '';
-    document.getElementById('ep-email').value = u.email;
-    if(u.photoURL) document.getElementById('profile-avatar').src = u.photoURL;
-    document.getElementById('refer-code-display').innerText = u.uid.substring(0,6).toUpperCase();
-    document.getElementById('auth-view').classList.remove('active');
-    document.getElementById('main-content').style.display = 'block';
-    document.querySelector('.tab-bar').classList.remove('hidden');
-    showTab('home');
-    calculateJoinedMatches();
-    onValue(ref(db, 'users/' + u.uid), s => {
-      const d = s.val();
-      if(d) {
-        depositBal = d.deposit || 0;
-        winningBal = d.winning || 0;
-        document.getElementById('profile-bal-dep').innerText = depositBal;
-        document.getElementById('profile-bal-win').innerText = winningBal;
-        document.getElementById('wallet-balance-display').innerText = (depositBal + winningBal);
-        document.getElementById('withdraw-available').innerText = winningBal;
-        if(d.phone) document.getElementById('ep-phone').value = d.phone;
-      }
-    });
-  } else {
-    currentUser = null;
-    userJoinedMatches = [];
-    document.getElementById('main-content').style.display = 'none';
-    document.querySelector('.tab-bar').classList.add('hidden');
-    document.getElementById('auth-view').classList.add('active');
-    toggleAuthMode('login');
-  }
-});
-
 function toggleAuthMode(mode) {
   if(mode === 'login') {
     document.getElementById('login-container').style.display = 'flex';
@@ -1361,13 +1390,6 @@ function copyToClipboard(id) {
   Swal.fire({icon:'success',title:'Copied!',timer:1500,showConfirmButton:false});
 }
 
-function openVideo(type) {
-  let url = '';
-  if(type === 'addMoney') url = videoLinks.addMoney;
-  if(type === 'getRoom') url = videoLinks.getRoom;
-  if(type === 'howPlay') url = videoLinks.howPlay;
-  if(url) window.open(url, '_blank');
-}
 function openSupport() { if(supportLink) window.open(supportLink, '_blank'); }
 function openShopLink() { if(shopLink) window.open(shopLink, '_blank'); }
 
