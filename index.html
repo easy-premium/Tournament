@@ -4,14 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Tournament App</title>
-
-<!-- Preconnect for faster loading -->
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-material-ui/material-ui.min.css" rel="stylesheet">
@@ -29,52 +21,7 @@
 input,textarea,select{user-select:text}
 body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height:100vh}
 
-/* ============ FAST LOADING SCREEN ============ */
-#app-splash{
-  position:fixed;inset:0;
-  background:linear-gradient(180deg,#101018,#000);
-  z-index:100000;
-  display:flex;flex-direction:column;justify-content:center;align-items:center;
-  color:#fff;
-  transition:opacity .35s ease-out;
-}
-#app-splash.hide{opacity:0;pointer-events:none}
-.splash-logo-box{
-  width:110px;height:110px;background:#fff;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;padding:10px;
-  margin-bottom:18px;
-  box-shadow:0 0 30px rgba(255,255,255,.08);
-  animation:pulseLogo 1.6s ease-in-out infinite;
-}
-.splash-logo-box img{width:100%;height:100%;object-fit:contain;border-radius:50%}
-@keyframes pulseLogo{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-.splash-app-name{font-size:22px;letter-spacing:1px;margin-bottom:6px;text-align:center;font-weight:600}
-.splash-version{font-size:12px;color:#888;margin-bottom:40px}
-.splash-progress{
-  width:220px;height:3px;background:rgba(255,255,255,.1);
-  border-radius:3px;overflow:hidden;margin-bottom:12px;
-}
-.splash-progress-fill{
-  height:100%;width:0%;background:#4CAF50;border-radius:3px;
-  transition:width .3s ease;
-}
-.splash-status{font-size:12px;color:#888;letter-spacing:1px;text-align:center;min-height:16px}
-.splash-dots{display:flex;gap:6px;margin-top:20px}
-.splash-dot{width:7px;height:7px;background:#555;border-radius:50%;animation:dotB 1.4s infinite ease-in-out both}
-.splash-dot:nth-child(1){animation-delay:-.32s}
-.splash-dot:nth-child(2){animation-delay:-.16s}
-@keyframes dotB{0%,80%,100%{transform:scale(0);opacity:.3}40%{transform:scale(1);opacity:1;background:#4CAF50}}
-
-/* ============ MAIN APP hidden until ready ============ */
-#main-app{display:none;visibility:hidden;opacity:0}
-#main-app.show{display:block;visibility:visible;opacity:1;transition:opacity .3s ease}
-
-/* ============ OTHER STYLES (compact) ============ */
-#global-loader{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:none;justify-content:center;align-items:center}
-#global-loader.active{display:flex}
-.spinner{width:50px;height:50px;border:5px solid rgba(255,255,255,.3);border-top:5px solid #fff;border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{100%{transform:rotate(360deg)}}
-
+/* ==== AUTH ==== */
 #auth-view{position:fixed;inset:0;background:#101010;z-index:5000;display:none;flex-direction:column;overflow-y:auto}
 #auth-view.active{display:flex}
 .auth-top-section{height:35vh;background:#101010;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;padding:20px;text-align:center}
@@ -82,7 +29,7 @@ body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height
 .auth-subtitle{font-size:14px;color:#aaa}
 .auth-bottom-card{background:#fff;min-height:65vh;width:100%;border-top-left-radius:30px;border-top-right-radius:30px;padding:30px 25px;display:flex;flex-direction:column}
 .auth-card-title{font-size:24px;font-weight:800;text-align:center;color:#444;margin-bottom:25px}
-.auth-input-group{margin-bottom:15px;position:relative}
+.auth-input-group{margin-bottom:15px}
 .auth-input-field{width:100%;padding:15px;border:1px solid #ddd;border-radius:8px;font-size:14px;outline:none;color:#333}
 .auth-input-field:focus{border-color:#333}
 .auth-checkbox-row{display:flex;align-items:center;gap:10px;margin:10px 0 20px;font-size:12px;color:#555}
@@ -90,6 +37,12 @@ body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height
 .auth-black-btn{width:100%;background:#1a1a1a;color:#fff;padding:16px;border-radius:30px;border:none;font-size:16px;font-weight:800;text-transform:uppercase;cursor:pointer;margin-bottom:15px}
 .auth-footer-link{text-align:center;font-size:13px;color:#888;margin-top:10px}
 .auth-footer-link span{color:#0091EA;font-weight:700;cursor:pointer}
+
+/* ==== GLOBAL LOADER ==== */
+#global-loader{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:none;justify-content:center;align-items:center}
+#global-loader.active{display:flex}
+.spinner{width:50px;height:50px;border:5px solid rgba(255,255,255,.3);border-top:5px solid #fff;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{100%{transform:rotate(360deg)}}
 
 .app-section{display:none;background:var(--bg-color);min-height:100vh}
 .app-section.active{display:block}
@@ -310,26 +263,6 @@ body.sub-page{padding-bottom:0}
 </head>
 <body>
 
-<!-- ========== FAST LOADING SPLASH ========== -->
-<div id="app-splash">
-  <div class="splash-logo-box">
-    <img id="splash-logo" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Logo">
-  </div>
-  <div class="splash-app-name" id="splash-app-name">Tournament App</div>
-  <div class="splash-version">v2.0</div>
-  
-  <div class="splash-progress"><div class="splash-progress-fill" id="splash-progress"></div></div>
-  <div class="splash-status" id="splash-status">Initializing...</div>
-  <div class="splash-dots">
-    <div class="splash-dot"></div>
-    <div class="splash-dot"></div>
-    <div class="splash-dot"></div>
-  </div>
-</div>
-
-<!-- ========== MAIN APP (hidden until ready) ========== -->
-<div id="main-app">
-
 <div id="global-loader"><div class="spinner"></div></div>
 
 <div class="fab-telegram" onclick="window.openSupport()"><img src="https://img.icons8.com/?size=100&id=yjJvTQzQoKEy&format=png&color=000000" alt="Support"></div>
@@ -365,13 +298,11 @@ body.sub-page{padding-bottom:0}
 
 <main id="main-content" style="display:none;">
 
-<!-- Shop -->
 <section id="tab-shop-view" class="app-section">
   <div class="shop-image-container" onclick="window.openShopLink()"><img src="https://i.supaimg.com/2fd5424a-9f20-4ccb-ac8d-d5e07a42aafa.png" alt="Shop"></div>
   <div class="shop-text">১০০% বিশ্বাসের সাথে ডায়মন্ড টপআপ করতে উপরের ছবিতে ক্লিক করুন ☝️☝️☝️</div>
 </section>
 
-<!-- Home -->
 <section id="tab-home-view" class="app-section active">
   <div class="hero-banner">
     <div class="slider-container"><div id="banner-slider-wrapper" class="slider-wrapper"></div></div>
@@ -663,8 +594,6 @@ body.sub-page{padding-bottom:0}
   </div>
 </div>
 
-</div><!-- /main-app -->
-
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -701,68 +630,6 @@ let shopLink = "";
 let currentPayMethod = 'bkash';
 let allParticipants = {};
 
-// ===== LOADING PROGRESS TRACKING =====
-const loadState = {
-  authDone: false,
-  categories: false,
-  matches: false,
-  settings: false,
-  participants: false
-};
-const TOTAL_LOADS = 5;
-let loadedCount = 0;
-
-function setProgress(msg, pct) {
-  const fill = document.getElementById('splash-progress');
-  const status = document.getElementById('splash-status');
-  if(fill) fill.style.width = pct + '%';
-  if(status) status.textContent = msg;
-}
-
-function markLoaded(key, label) {
-  if(loadState[key]) return;
-  loadState[key] = true;
-  loadedCount++;
-  const pct = Math.round((loadedCount / TOTAL_LOADS) * 100);
-  setProgress(label + ' (' + loadedCount + '/' + TOTAL_LOADS + ')', pct);
-  checkAllLoaded();
-}
-
-function checkAllLoaded() {
-  // All 5 sections loaded AND auth checked
-  if(loadedCount >= TOTAL_LOADS && loadState.authDone) {
-    setProgress('Ready!', 100);
-    setTimeout(showMainApp, 200);
-  }
-}
-
-function showMainApp() {
-  const splash = document.getElementById('app-splash');
-  const mainApp = document.getElementById('main-app');
-  if(splash) splash.classList.add('hide');
-  if(mainApp) mainApp.classList.add('show');
-  setTimeout(() => {
-    if(splash) splash.style.display = 'none';
-    // Now decide: login screen or app?
-    applyAuthUI();
-  }, 350);
-}
-
-function applyAuthUI() {
-  if(currentUser) {
-    document.getElementById('auth-view').classList.remove('active');
-    document.getElementById('main-content').style.display = 'block';
-    document.querySelector('.tab-bar').classList.remove('hidden');
-    showTab('home');
-  } else {
-    document.getElementById('main-content').style.display = 'none';
-    document.querySelector('.tab-bar').classList.add('hidden');
-    document.getElementById('auth-view').classList.add('active');
-    toggleAuthMode('login');
-  }
-}
-
-// ===== EXPOSE TO WINDOW =====
 Object.assign(window, {
   emailLogin, emailRegister, handleLogout, toggleAuthMode, copyToClipboard,
   openSupport, switchPayTab, submitWithdraw, saveProfile, confirmJoin,
@@ -771,20 +638,10 @@ Object.assign(window, {
   openMatchDetails, openResultDetails, closeJoinPage
 });
 
-// ===== INIT: START LISTENERS =====
-setProgress('Connecting to server...', 5);
-
-// Auth state listener (runs first, but we wait for all data)
+// ===== AUTH STATE =====
 onAuthStateChanged(auth, u => {
   currentUser = u;
-  loadState.authDone = true;
-  loadedCount++;
-  const pct = Math.round((loadedCount / TOTAL_LOADS) * 100);
-  setProgress('Authenticated (' + loadedCount + '/' + TOTAL_LOADS + ')', pct);
-  checkAllLoaded();
-  
   if(u) {
-    // Set profile info
     document.getElementById('profile-name').innerText = u.displayName || 'User';
     document.getElementById('profile-email').innerText = u.email;
     document.getElementById('ep-name-display').innerText = u.displayName || 'User';
@@ -793,7 +650,6 @@ onAuthStateChanged(auth, u => {
     document.getElementById('ep-email').value = u.email;
     document.getElementById('refer-code-display').innerText = u.uid.substring(0,6).toUpperCase();
     
-    // Listen to user balance
     onValue(ref(db, 'users/' + u.uid), s => {
       const d = s.val();
       if(d) {
@@ -807,9 +663,22 @@ onAuthStateChanged(auth, u => {
       }
     });
   }
+  
+  // Direct UI switch without loading screen
+  if(currentUser) {
+    document.getElementById('auth-view').classList.remove('active');
+    document.getElementById('main-content').style.display = 'block';
+    document.querySelector('.tab-bar').classList.remove('hidden');
+    showTab('home');
+  } else {
+    document.getElementById('main-content').style.display = 'none';
+    document.querySelector('.tab-bar').classList.add('hidden');
+    document.getElementById('auth-view').classList.add('active');
+    toggleAuthMode('login');
+  }
 });
 
-// Categories
+// ===== DATA LISTENERS =====
 onValue(ref(db, 'categories'), s => {
   const d = s.val();
   if(d) {
@@ -821,10 +690,8 @@ onValue(ref(db, 'categories'), s => {
     });
     updateCounts();
   }
-  markLoaded('categories', 'Categories');
 });
 
-// Matches
 onValue(ref(db, 'matches'), s => {
   rawMatches = [];
   const d = s.val();
@@ -833,17 +700,13 @@ onValue(ref(db, 'matches'), s => {
   if(document.getElementById('matches-view').classList.contains('active')) filterMatchTab(currentMatchFilter);
   if(document.getElementById('tab-mymatches-view').classList.contains('active')) loadMyMatches();
   loadResults();
-  markLoaded('matches', 'Matches');
 });
 
-// Participants
 onValue(ref(db, 'match_participants'), s => {
   allParticipants = s.val() || {};
   calculateJoinedMatches();
-  markLoaded('participants', 'Participants');
 });
 
-// App settings
 onValue(ref(db, 'app_settings'), s => {
   const d = s.val();
   if(d) {
@@ -877,7 +740,6 @@ onValue(ref(db, 'app_settings'), s => {
       }
     }
   }
-  markLoaded('settings', 'Settings');
 });
 
 startTimers();
