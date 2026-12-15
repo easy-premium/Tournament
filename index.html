@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GB TUR ESPORTS</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,6 +20,29 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Lato','Hind Siliguri',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 input,textarea,select{user-select:text}
 body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height:100vh}
+
+/* ==== PC FIX: কেন্দ্রে রাখা, মোবাইলের মতোই দেখানো ==== */
+@media (min-width: 768px) {
+  body {
+    max-width: 480px;
+    margin: 0 auto;
+    box-shadow: 0 0 30px rgba(0,0,0,0.15);
+    background: #fff;
+  }
+  .tab-bar {
+    max-width: 480px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .fab-telegram {
+    right: calc(50% - 240px + 20px);
+  }
+  .join-btn-full {
+    max-width: 480px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
 
 /* ==== AUTH ==== */
 #auth-view{position:fixed;inset:0;background:#101010;z-index:5000;display:none;flex-direction:column;overflow-y:auto}
@@ -55,7 +78,9 @@ body.sub-page{padding-bottom:0}
 .shop-text{font-size:16px;font-weight:700;color:#333;margin-top:10px;line-height:1.5;padding:0 10px}
 
 .home-content-wrapper{padding:15px}
-.hero-banner{overflow:hidden;background:#fff;position:relative}
+
+/* ==== BANNER FIX: ডান-বামে ফাঁকা নেই, পুরো প্রস্থ জুড়ে ==== */
+.hero-banner{overflow:hidden;background:#fff;position:relative;width:100%}
 .slider-container{width:100%;padding-bottom:56.25%;position:relative;overflow:hidden;background:#eee}
 .slider-wrapper{position:absolute;inset:0;display:flex;transition:transform .5s ease-in-out}
 .slide{min-width:100%;height:100%;flex-shrink:0;cursor:pointer}
@@ -63,6 +88,7 @@ body.sub-page{padding-bottom:0}
 .slider-dots{display:flex;justify-content:center;gap:6px;padding:10px 0;background:#fff;border-bottom:1px solid #eee}
 .dot{width:8px;height:8px;background:#ddd;border-radius:50%;transition:all .3s}
 .dot.active{background:var(--secondary);width:20px;border-radius:10px}
+
 .marquee-container{background:transparent;padding:10px 5px;font-weight:700;font-size:13px;width:100%;overflow:hidden;position:relative;white-space:nowrap;display:flex;align-items:center}
 #dynamic-notice{color:#ff9800;font-weight:800;display:inline-block;padding-left:100%;animation:marqueeScroll 15s linear infinite}
 @keyframes marqueeScroll{100%{transform:translate(-100%,0)}}
@@ -305,8 +331,11 @@ body.sub-page{padding-bottom:0}
 </section>
 
 <section id="tab-home-view" class="app-section active">
+  <!-- ==== BANNER: ডাটাবেজ থেকে লিংক আসবে, ডান-বামে ফাঁকা নেই ==== -->
   <div class="hero-banner">
-    <div class="slider-container"><div id="banner-slider-wrapper" class="slider-wrapper"></div></div>
+    <div class="slider-container">
+      <div id="banner-slider-wrapper" class="slider-wrapper"></div>
+    </div>
     <div id="slider-dots" class="slider-dots"></div>
   </div>
   <div class="home-content-wrapper">
@@ -726,15 +755,19 @@ onValue(ref(db, 'app_settings'), s => {
       document.getElementById('startup-popup-content').innerHTML = d.popup_text.replace(/\n/g, '<br>');
       setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
     }
+    // ==== BANNER FIX: ডাটাবেজ থেকে লিংক আসবে, ডান-বামে ফাঁকা নেই ====
     if(d.banners) {
       const w = document.getElementById('banner-slider-wrapper');
       const dots = document.getElementById('slider-dots');
       w.innerHTML = ""; dots.innerHTML = "";
+      slideIndex = 0;
       const banners = Object.values(d.banners);
       if(banners.length) {
         banners.forEach((b,i) => {
-          const clickAttr = b.link ? `onclick="window.open('${b.link}','_blank')"` : "";
-          w.innerHTML += `<div class="slide" ${clickAttr}><img src="${b.img}" loading="lazy"></div>`;
+          const imgUrl = b.img || b.link || b.image || '';
+          if(!imgUrl) return;
+          const clickAttr = b.url ? `onclick="window.open('${b.url}','_blank')"` : "";
+          w.innerHTML += `<div class="slide" ${clickAttr}><img src="${imgUrl}" loading="lazy" alt="banner"></div>`;
           dots.innerHTML += `<div class="dot ${i===0?'active':''}"></div>`;
         });
         initSlider();
@@ -770,6 +803,7 @@ function initSlider() {
   const dots = document.querySelectorAll('.dot');
   if(!slides.length) return;
   if(slideInterval) clearInterval(slideInterval);
+  slideIndex = 0;
   slideInterval = setInterval(() => {
     slideIndex = (slideIndex + 1) % slides.length;
     document.getElementById('banner-slider-wrapper').style.transform = `translateX(-${slideIndex * 100}%)`;
