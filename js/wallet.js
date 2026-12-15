@@ -107,4 +107,36 @@ export function loadNotifs() {
     l.innerHTML = "";
     const d = s.val();
     if (d) Object.values(d).reverse().forEach(n => {
-      l.innerHTML += `<div style="padding:15
+      l.innerHTML += `<div style="padding:15px;border-bottom:1px solid #eee;font-weight:bold;">${n.title}<br><span style="font-weight:normal;font-size:13px;color:#666;">${n.body}</span></div>`;
+    });
+  });
+}
+
+// ===== Profile Save =====
+export async function saveProfile() {
+  const n = document.getElementById('ep-username').value;
+  const ph = document.getElementById('ep-phone').value;
+  const curP = document.getElementById('ep-pass-cur').value;
+  const newP = document.getElementById('ep-pass-new').value;
+  const conP = document.getElementById('ep-pass-con').value;
+  const { updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } = await import("./firebase-config.js");
+  const promises = [];
+  window.toggleLoader(true);
+  if (n && n !== currentUser.displayName) {
+    promises.push(updateProfile(currentUser, { displayName: n }).then(() => update(ref(db, 'users/' + currentUser.uid), { username: n })));
+  }
+  if (ph) promises.push(update(ref(db, 'users/' + currentUser.uid), { phone: ph }));
+  if (newP) {
+    if (newP !== conP) { window.toggleLoader(false); return Swal.fire('Error', 'New passwords do not match', 'error'); }
+    if (!curP) { window.toggleLoader(false); return Swal.fire('Error', 'Current password required', 'error'); }
+    const cred = EmailAuthProvider.credential(currentUser.email, curP);
+    promises.push(reauthenticateWithCredential(currentUser, cred).then(() => updatePassword(currentUser, newP)));
+  }
+  Promise.all(promises).then(() => {
+    window.toggleLoader(false);
+    Swal.fire('Success', 'Profile Updated', 'success');
+    document.getElementById('ep-pass-cur').value = '';
+    document.getElementById('ep-pass-new').value = '';
+    document.getElementById('ep-pass-con').value = '';
+  }).catch(e => { window.toggleLoader(false); Swal.fire('Error', e.message, 'error'); });
+}
