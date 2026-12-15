@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-material-ui/material-ui.min.css" rel="stylesheet">
 
-<!-- নিজের CSS (ক্যাশ এড়ানোর জন্য v=2 যোগ করা হয়েছে) -->
-<link rel="stylesheet" href="./style.css?v=2">
+<!-- নিজের CSS -->
+<link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
 
@@ -197,7 +197,7 @@
       <div class="ws-item"><div class="ws-icon"><i class="fas fa-trophy" style="color:#000"></i></div><div class="ws-label">WINNING</div><div class="ws-amount">৳ <span id="withdraw-available-wallet">0</span></div></div>
     </div>
     <div class="wallet-action-row">
-      <button class="wa-btn add" onclick="window.navigateSub('add-money')"><i class="fas fa-plus-circle"></i> Add Money</button>
+      <button class="wa-btn add" onclick="window.openPaymentGate()"><i class="fas fa-plus-circle"></i> Add Money</button>
       <button class="wa-btn withdraw" onclick="window.navigateSub('withdraw')"><i class="fas fa-money-bill-wave"></i> Withdraw</button>
     </div>
     <div class="wallet-section-title">Quick Actions</div>
@@ -205,48 +205,6 @@
       <div class="qa-info"><div class="qa-icon"><i class="fas fa-chart-line"></i></div><div class="qa-text"><div>Transaction History</div><div>View all your transactions</div></div></div>
       <i class="fas fa-chevron-right" style="color:#ccc;"></i>
     </div>
-  </div>
-</section>
-
-<section id="add-money-view" class="app-section">
-  <div class="back-nav" onclick="window.navigateSub('wallet')"><i class="fas fa-arrow-left"></i> Add Money</div>
-  <div class="am-method-grid">
-    <div class="am-card active" id="tab-bkash" onclick="window.switchPayTab('bkash')"><i class="fas fa-check-circle am-check"></i><img src="https://i.ibb.co.com/qF1xD5xj/image-search-1769091253468.png" alt="bKash"><span>bKash</span></div>
-    <div class="am-card" id="tab-rocket" onclick="window.switchPayTab('rocket')"><i class="fas fa-check-circle am-check"></i><img src="https://i.ibb.co.com/MDt4TzDf/image-search-1769091463880.png" alt="Rocket"><span>Rocket</span></div>
-    <div class="am-card" id="tab-nagad" onclick="window.switchPayTab('nagad')"><i class="fas fa-check-circle am-check"></i><img src="https://i.ibb.co.com/4gmdTj1f/image-search-1769091285966.png" alt="Nagad"><span>Nagad</span></div>
-  </div>
-  <div class="am-content-container">
-    <div id="content-bkash" class="am-box bkash">
-      <div class="am-title">ট্রানজেকশন আইডি দিন</div>
-      <input type="number" id="amt-bkash" class="am-input" placeholder="Amount (৳)" style="background:rgba(0,0,0,.25);margin-bottom:10px">
-      <input type="text" id="trx-bkash" class="am-input" placeholder="ট্রানজেকশন আইডি দিন">
-      <ul class="am-list">
-        <li>*247# ডায়াল করে bKash মেনুতে যান</li>
-        <li style="color:#FFEB3B;font-weight:bold;">Send Money - এ ক্লিক করুন</li>
-        <li>প্রাপক নম্বর: <span id="bkash-num-display">Loading...</span> <button class="am-copy-btn" onclick="window.copyToClipboard('bkash-num-display')"><i class="far fa-copy"></i> Copy</button></li>
-      </ul>
-    </div>
-    <div id="content-rocket" class="am-box rocket" style="display:none;">
-      <div class="am-title">ট্রানজেকশন আইডি দিন</div>
-      <input type="number" id="amt-rocket" class="am-input" placeholder="Amount (৳)" style="background:rgba(0,0,0,.25);margin-bottom:10px">
-      <input type="text" id="trx-rocket" class="am-input" placeholder="ট্রানজেকশন আইডি দিন">
-      <ul class="am-list">
-        <li>*322# ডায়াল করে Rocket মেনুতে যান</li>
-        <li style="color:#FFEB3B;font-weight:bold;">Send Money - এ ক্লিক করুন</li>
-        <li>প্রাপক নম্বর: <span id="rocket-num-display">Loading...</span> <button class="am-copy-btn" onclick="window.copyToClipboard('rocket-num-display')"><i class="far fa-copy"></i> Copy</button></li>
-      </ul>
-    </div>
-    <div id="content-nagad" class="am-box nagad" style="display:none;">
-      <div class="am-title">ট্রানজেকশন আইডি দিন</div>
-      <input type="number" id="amt-nagad" class="am-input" placeholder="Amount (৳)" style="background:rgba(0,0,0,.25);margin-bottom:10px">
-      <input type="text" id="trx-nagad" class="am-input" placeholder="ট্রানজেকশন আইডি দিন">
-      <ul class="am-list">
-        <li>*167# ডায়াল করে Nagad মেনুতে যান</li>
-        <li style="color:#FFEB3B;font-weight:bold;">Send Money - এ ক্লিক করুন</li>
-        <li>প্রাপক নম্বর: <span id="nagad-num-display">Loading...</span> <button class="am-copy-btn" onclick="window.copyToClipboard('nagad-num-display')"><i class="far fa-copy"></i> Copy</button></li>
-      </ul>
-    </div>
-    <button class="am-verify-btn" onclick="window.triggerVerify()">VERIFY</button>
   </div>
 </section>
 
@@ -352,7 +310,7 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <!-- Firebase + নিজের JS (মডিউল হিসেবে) -->
-<script type="module" src="./js/app.js?v=2"></script>
+<script type="module" src="./js/app.js?v=3"></script>
 
 </body>
 </html>
