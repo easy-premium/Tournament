@@ -7,7 +7,7 @@ import {
 } from "./matches.js";
 import {
   switchPayTab, triggerVerify, selectWithdrawMethod, submitWithdraw,
-  loadHistory, loadNotifs, saveProfile
+  loadHistory, loadNotifs, saveProfile, openPaymentGate
 } from "./wallet.js";
 
 // ===== GLOBAL HELPERS =====
@@ -39,12 +39,18 @@ function showTab(t) {
 }
 
 function navigateSub(t) {
+  // ==== Add Money ক্লিক করলে সরাসরি পেমেন্ট গেটে যাবে ====
+  if (t === 'add-money') {
+    openPaymentGate();
+    return;
+  }
+
   toggleLoader(true);
   setTimeout(() => {
     document.querySelectorAll('.app-section').forEach(e => e.classList.remove('active'));
     document.body.classList.add('sub-page');
     document.querySelector('.tab-bar').classList.add('hidden');
-    const map = { wallet: 'wallet-view', 'add-money': 'add-money-view', withdraw: 'withdraw-view', history: 'history-view', notifications: 'notifications-view', refer: 'refer-view', 'edit-profile': 'edit-profile-view', developer: 'developer-view' };
+    const map = { wallet: 'wallet-view', withdraw: 'withdraw-view', history: 'history-view', notifications: 'notifications-view', refer: 'refer-view', 'edit-profile': 'edit-profile-view', developer: 'developer-view' };
     const targetId = map[t];
     if (targetId) document.getElementById(targetId).classList.add('active');
     if (t === 'history') loadHistory();
@@ -80,7 +86,7 @@ function initSettings() {
       setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
     }
 
-    // ==== ব্যানার: শুধু একটি ব্যানার (banner1) ====
+    // ==== ব্যানার: শুধু একটি ব্যানার ====
     if (d.banners) {
       const w = document.getElementById('banner-slider-wrapper');
       if (w) {
@@ -113,13 +119,14 @@ function startTimers() {
   }, 1000);
 }
 
-// ===== সব ফাংশন window-এ এক্সপোর্ট (HTML onclick এর জন্য) =====
+// ===== সব ফাংশন window-এ এক্সপোর্ট =====
 Object.assign(window, {
   toggleLoader, showTab, navigateSub, copyToClipboard, openShopLink,
   toggleAuthMode, emailLogin, emailRegister, handleLogout,
   openCategory, filterMatchTab, openMatchDetails, openResultDetails,
   openPrizePool, checkRoom, prepJoin, closeJoinPage, confirmJoin,
-  switchPayTab, triggerVerify, selectWithdrawMethod, submitWithdraw, saveProfile
+  switchPayTab, triggerVerify, selectWithdrawMethod, submitWithdraw, saveProfile,
+  openPaymentGate
 });
 
 // ===== START =====
