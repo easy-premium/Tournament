@@ -86,10 +86,11 @@ function initSettings() {
       setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
     }
 
-    // ==== ব্যানার: শুধু একটি ব্যানার ====
+    // ==== ব্যানার: শুধু একটি ব্যানার (banner1) ====
     if (d.banners) {
       const w = document.getElementById('banner-slider-wrapper');
       if (w) {
+        // প্রথম যেই অবজেক্টে ছবির লিংক আছে সেটা খুঁজে বের করবে
         const firstBanner = Object.values(d.banners).find(b => b && (b.img || b.image || b.link));
         if (firstBanner) {
           const imgUrl = firstBanner.img || firstBanner.image || firstBanner.link;
