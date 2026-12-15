@@ -1,0 +1,123 @@
+import { db, ref, onValue } from "./firebase-config.js";
+import { initAuth, toggleAuthMode, emailLogin, emailRegister, handleLogout } from "./auth.js";
+import {
+  initMatches, openCategory, filterMatchTab, loadMyMatches, loadResults,
+  openMatchDetails, openResultDetails, openPrizePool, checkRoom,
+  prepJoin, closeJoinPage, confirmJoin
+} from "./matches.js";
+import {
+  switchPayTab, triggerVerify, selectWithdrawMethod, submitWithdraw,
+  loadHistory, loadNotifs, saveProfile
+} from "./wallet.js";
+
+// ===== GLOBAL HELPERS =====
+let supportLink = "";
+let shopLink = "";
+
+function toggleLoader(show) {
+  const l = document.getElementById('global-loader');
+  if (show) l.classList.add('active'); else l.classList.remove('active');
+}
+
+function showTab(t) {
+  toggleLoader(true);
+  document.querySelectorAll('.tab-item').forEach(e => e.classList.remove('active'));
+  const nav = document.getElementById(`nav-${t}`);
+  if (nav) nav.classList.add('active');
+  setTimeout(() => {
+    document.querySelectorAll('.app-section').forEach(e => e.classList.remove('active'));
+    const view = document.getElementById(`tab-${t}-view`);
+    if (view) view.classList.add('active');
+    if (['shop', 'home', 'mymatches', 'result', 'profile'].includes(t)) {
+      document.body.classList.remove('sub-page');
+      document.querySelector('.tab-bar').classList.remove('hidden');
+    }
+    if (t === 'mymatches') loadMyMatches();
+    if (t === 'result') loadResults();
+    toggleLoader(false);
+  }, 200);
+}
+
+function navigateSub(t) {
+  toggleLoader(true);
+  setTimeout(() => {
+    document.querySelectorAll('.app-section').forEach(e => e.classList.remove('active'));
+    document.body.classList.add('sub-page');
+    document.querySelector('.tab-bar').classList.add('hidden');
+    const map = { wallet: 'wallet-view', 'add-money': 'add-money-view', withdraw: 'withdraw-view', history: 'history-view', notifications: 'notifications-view', refer: 'refer-view', 'edit-profile': 'edit-profile-view', developer: 'developer-view' };
+    const targetId = map[t];
+    if (targetId) document.getElementById(targetId).classList.add('active');
+    if (t === 'history') loadHistory();
+    else if (t === 'notifications') loadNotifs();
+    toggleLoader(false);
+  }, 200);
+}
+
+function copyToClipboard(id) {
+  navigator.clipboard.writeText(document.getElementById(id).innerText);
+  Swal.fire({ icon: 'success', title: 'Copied!', timer: 1500, showConfirmButton: false });
+}
+
+function openShopLink() { if (shopLink) window.open(shopLink, '_blank'); }
+
+// ===== App settings + Banner =====
+function initSettings() {
+  onValue(ref(db, 'app_settings'), s => {
+    const d = s.val();
+    if (!d) return;
+    if (d.app_name) document.title = d.app_name;
+    if (d.notice) document.getElementById('dynamic-notice').innerText = d.notice;
+    if (d.bkash_number) document.getElementById('bkash-num-display').innerText = d.bkash_number;
+    if (d.nagad_number) document.getElementById('nagad-num-display').innerText = d.nagad_number;
+    if (d.rocket_number) document.getElementById('rocket-num-display').innerText = d.rocket_number;
+    supportLink = d.support_link || '';
+    shopLink = d.shop_link || '';
+
+    if (d.show_popup && d.popup_text) {
+      document.getElementById('startup-popup-content').innerHTML = d.popup_text.replace(/\n/g, '<br>');
+      setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
+    }
+
+    // ==== একটাই ব্যানার (banner1) ====
+    if (d.banners) {
+      const w = document.getElementById('banner-slider-wrapper');
+      const firstBanner = Object.values(d.banners).find(b => b && (b.img || b.image || b.link));
+      if (firstBanner) {
+        const imgUrl = firstBanner.img || firstBanner.image || firstBanner.link;
+        const clickAttr = firstBanner.url ? `onclick="window.open('${firstBanner.url}','_blank')"` : "";
+        w.innerHTML = `<div class="slide" ${clickAttr}><img src="${imgUrl}" alt="banner" onerror="this.style.display='none'"></div>`;
+      }
+    }
+  });
+}
+
+function startTimers() {
+  setInterval(() => {
+    document.querySelectorAll('.match-countdown').forEach(e => {
+      const t = parseInt(e.dataset.time);
+      const diff = t - new Date().getTime();
+      if (diff < 0) e.innerText = "Match Started";
+      else {
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+        e.innerText = `Starts In: ${h}h:${m}m:${s}s`;
+      }
+    });
+  }, 1000);
+}
+
+// ===== সব ফাংশন window-এ এক্সপোর্ট (HTML onclick এর জন্য) =====
+Object.assign(window, {
+  toggleLoader, showTab, navigateSub, copyToClipboard, openShopLink,
+  toggleAuthMode, emailLogin, emailRegister, handleLogout,
+  openCategory, filterMatchTab, openMatchDetails, openResultDetails,
+  openPrizePool, checkRoom, prepJoin, closeJoinPage, confirmJoin,
+  switchPayTab, triggerVerify, selectWithdrawMethod, submitWithdraw, saveProfile
+});
+
+// ===== START =====
+initAuth();
+initMatches();
+initSettings();
+startTimers();
