@@ -12,25 +12,10 @@ body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height
 
 /* ==== PC FIX ==== */
 @media (min-width: 768px) {
-  body {
-    max-width: 480px;
-    margin: 0 auto;
-    box-shadow: 0 0 30px rgba(0,0,0,0.15);
-    background: #fff;
-  }
-  .tab-bar {
-    max-width: 480px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .fab-telegram {
-    right: calc(50% - 240px + 20px);
-  }
-  .join-btn-full {
-    max-width: 480px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
+  body { max-width: 480px; margin: 0 auto; box-shadow: 0 0 30px rgba(0,0,0,0.15); background: #fff; }
+  .tab-bar { max-width: 480px; left: 50%; transform: translateX(-50%); }
+  .fab-telegram { right: calc(50% - 240px + 20px); }
+  .join-btn-full { max-width: 480px; left: 50%; transform: translateX(-50%); }
 }
 
 /* ==== AUTH ==== */
@@ -68,12 +53,21 @@ body.sub-page{padding-bottom:0}
 
 .home-content-wrapper{padding:15px}
 
-
+/* ==== BANNER: পুরো স্ক্রিন জুড়ে, ডান-বামে ফাঁকা নেই ==== */
 .hero-banner{overflow:hidden;background:#fff;position:relative;width:100%;padding:0;margin:0}
 .slider-container{width:100%;position:relative;overflow:hidden;background:#fff;padding:0;margin:0}
 .slider-wrapper{display:block;width:100%;padding:0;margin:0}
 .slide{display:block;width:100%;padding:0;margin:0;cursor:pointer}
-.slide img{display:block;width:100%;height:auto;object-fit:cover;margin:0;padding:0}
+.slide img{
+  display:block;
+  width:100%;
+  height:auto;
+  min-height:150px;
+  object-fit:cover;
+  object-position:center;
+  margin:0;
+  padding:0;
+}
 .slider-dots{display:none}
 
 .marquee-container{background:transparent;padding:10px 5px;font-weight:700;font-size:13px;width:100%;overflow:hidden;position:relative;white-space:nowrap;display:flex;align-items:center}
