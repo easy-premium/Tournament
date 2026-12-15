@@ -79,15 +79,13 @@ body.sub-page{padding-bottom:0}
 
 .home-content-wrapper{padding:15px}
 
-/* ==== BANNER FIX: ডান-বামে ফাঁকা নেই, পুরো প্রস্থ জুড়ে ==== */
+/* ==== BANNER: শুধু একটি ব্যানার, ডান-বামে ফাঁকা নেই ==== */
 .hero-banner{overflow:hidden;background:#fff;position:relative;width:100%}
-.slider-container{width:100%;padding-bottom:56.25%;position:relative;overflow:hidden;background:#eee}
-.slider-wrapper{position:absolute;inset:0;display:flex;transition:transform .5s ease-in-out}
-.slide{min-width:100%;height:100%;flex-shrink:0;cursor:pointer}
-.slide img{width:100%;height:100%;object-fit:cover;display:block}
-.slider-dots{display:flex;justify-content:center;gap:6px;padding:10px 0;background:#fff;border-bottom:1px solid #eee}
-.dot{width:8px;height:8px;background:#ddd;border-radius:50%;transition:all .3s}
-.dot.active{background:var(--secondary);width:20px;border-radius:10px}
+.slider-container{width:100%;position:relative;overflow:hidden;background:#eee}
+.slider-wrapper{display:block;width:100%}
+.slide{width:100%;cursor:pointer}
+.slide img{width:100%;height:auto;display:block;object-fit:cover}
+.slider-dots{display:none}
 
 .marquee-container{background:transparent;padding:10px 5px;font-weight:700;font-size:13px;width:100%;overflow:hidden;position:relative;white-space:nowrap;display:flex;align-items:center}
 #dynamic-notice{color:#ff9800;font-weight:800;display:inline-block;padding-left:100%;animation:marqueeScroll 15s linear infinite}
@@ -331,12 +329,11 @@ body.sub-page{padding-bottom:0}
 </section>
 
 <section id="tab-home-view" class="app-section active">
-  <!-- ==== BANNER: ডাটাবেজ থেকে লিংক আসবে, ডান-বামে ফাঁকা নেই ==== -->
+  <!-- ==== BANNER: শুধু একটি ব্যানার, ডাটাবেজ থেকে লিংক ==== -->
   <div class="hero-banner">
     <div class="slider-container">
       <div id="banner-slider-wrapper" class="slider-wrapper"></div>
     </div>
-    <div id="slider-dots" class="slider-dots"></div>
   </div>
   <div class="home-content-wrapper">
     <div class="marquee-container"><div id="dynamic-notice">Welcome to GB TUR ESPORTS</div></div>
@@ -694,7 +691,6 @@ onAuthStateChanged(auth, u => {
     });
   }
   
-  // Direct UI switch without loading screen
   if(currentUser) {
     document.getElementById('auth-view').classList.remove('active');
     document.getElementById('main-content').style.display = 'block';
@@ -716,6 +712,7 @@ onValue(ref(db, 'categories'), s => {
     const c = document.getElementById('dynamic-category-list');
     c.innerHTML = "";
     Object.entries(d).forEach(([k,v]) => {
+      if(!v) return;
       c.innerHTML += `<div class="cat-card-new" onclick="window.openCategory('${k}')"><img src="${v.img}" class="cat-card-img" loading="lazy"><div class="cat-card-info"><div class="cat-card-title">${v.name}</div><div class="cat-card-count" id="count-${k}">0 matches found</div></div></div>`;
     });
     updateCounts();
@@ -755,23 +752,13 @@ onValue(ref(db, 'app_settings'), s => {
       document.getElementById('startup-popup-content').innerHTML = d.popup_text.replace(/\n/g, '<br>');
       setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
     }
-    // ==== BANNER FIX: ডাটাবেজ থেকে লিংক আসবে, ডান-বামে ফাঁকা নেই ====
-    if(d.banners) {
+
+    // ==== শুধু একটি ব্যানার দেখাবে (banner1) ====
+    if(d.banners && d.banners.banner1 && d.banners.banner1.img) {
       const w = document.getElementById('banner-slider-wrapper');
-      const dots = document.getElementById('slider-dots');
-      w.innerHTML = ""; dots.innerHTML = "";
-      slideIndex = 0;
-      const banners = Object.values(d.banners);
-      if(banners.length) {
-        banners.forEach((b,i) => {
-          const imgUrl = b.img || b.link || b.image || '';
-          if(!imgUrl) return;
-          const clickAttr = b.url ? `onclick="window.open('${b.url}','_blank')"` : "";
-          w.innerHTML += `<div class="slide" ${clickAttr}><img src="${imgUrl}" loading="lazy" alt="banner"></div>`;
-          dots.innerHTML += `<div class="dot ${i===0?'active':''}"></div>`;
-        });
-        initSlider();
-      }
+      const b = d.banners.banner1;
+      const clickAttr = b.url ? `onclick="window.open('${b.url}','_blank')"` : "";
+      w.innerHTML = `<div class="slide" ${clickAttr}><img src="${b.img}" alt="banner"></div>`;
     }
   }
 });
@@ -795,21 +782,6 @@ function updateCounts() {
     const el = document.getElementById(`count-${k}`);
     if(el) el.innerText = `${n} matches found`;
   });
-}
-
-let slideIndex = 0, slideInterval;
-function initSlider() {
-  const slides = document.querySelectorAll('.slide');
-  const dots = document.querySelectorAll('.dot');
-  if(!slides.length) return;
-  if(slideInterval) clearInterval(slideInterval);
-  slideIndex = 0;
-  slideInterval = setInterval(() => {
-    slideIndex = (slideIndex + 1) % slides.length;
-    document.getElementById('banner-slider-wrapper').style.transform = `translateX(-${slideIndex * 100}%)`;
-    dots.forEach(d => d.classList.remove('active'));
-    if(dots[slideIndex]) dots[slideIndex].classList.add('active');
-  }, 3000);
 }
 
 function toggleLoader(show) {
