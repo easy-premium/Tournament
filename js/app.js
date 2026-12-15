@@ -65,11 +65,13 @@ function initSettings() {
   onValue(ref(db, 'app_settings'), s => {
     const d = s.val();
     if (!d) return;
+
     if (d.app_name) document.title = d.app_name;
     if (d.notice) document.getElementById('dynamic-notice').innerText = d.notice;
     if (d.bkash_number) document.getElementById('bkash-num-display').innerText = d.bkash_number;
     if (d.nagad_number) document.getElementById('nagad-num-display').innerText = d.nagad_number;
     if (d.rocket_number) document.getElementById('rocket-num-display').innerText = d.rocket_number;
+
     supportLink = d.support_link || '';
     shopLink = d.shop_link || '';
 
@@ -78,14 +80,18 @@ function initSettings() {
       setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
     }
 
-    // ==== একটাই ব্যানার (banner1) ====
+    // ==== ব্যানার: শুধু একটি ব্যানার (banner1) ====
     if (d.banners) {
       const w = document.getElementById('banner-slider-wrapper');
-      const firstBanner = Object.values(d.banners).find(b => b && (b.img || b.image || b.link));
-      if (firstBanner) {
-        const imgUrl = firstBanner.img || firstBanner.image || firstBanner.link;
-        const clickAttr = firstBanner.url ? `onclick="window.open('${firstBanner.url}','_blank')"` : "";
-        w.innerHTML = `<div class="slide" ${clickAttr}><img src="${imgUrl}" alt="banner" onerror="this.style.display='none'"></div>`;
+      if (w) {
+        const firstBanner = Object.values(d.banners).find(b => b && (b.img || b.image || b.link));
+        if (firstBanner) {
+          const imgUrl = firstBanner.img || firstBanner.image || firstBanner.link;
+          const clickAttr = firstBanner.url ? `onclick="window.open('${firstBanner.url}','_blank')"` : "";
+          w.innerHTML = `<div class="slide" ${clickAttr}><img src="${imgUrl}" alt="banner" onerror="this.style.display='none'"></div>`;
+        } else {
+          w.innerHTML = '';
+        }
       }
     }
   });
