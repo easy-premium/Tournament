@@ -72,7 +72,19 @@ export function emailLogin() {
   window.toggleLoader(true);
   signInWithEmailAndPassword(auth, e, p)
     .then(() => window.toggleLoader(false))
-    .catch(err => { window.toggleLoader(false); Swal.fire('Error', err.message, 'error'); });
+    .catch(err => {
+      window.toggleLoader(false);
+      // ==== Firebase এরর মেসেজ বাংলায় দেখানো ====
+      if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+        Swal.fire('Error', 'ইমেইল বা পাসওয়ার্ড ভুল', 'error');
+      } else if (err.code === 'auth/invalid-email') {
+        Swal.fire('Error', 'ইমেইল ঠিকানা সঠিক নয়', 'error');
+      } else if (err.code === 'auth/too-many-requests') {
+        Swal.fire('Error', 'অনেকবার ভুল চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করুন', 'error');
+      } else {
+        Swal.fire('Error', err.message, 'error');
+      }
+    });
 }
 
 export function emailRegister() {
@@ -107,7 +119,18 @@ export function emailRegister() {
     // Firebase Auth UID → phone ম্যাপ
     set(ref(db, 'user_map/' + c.user.uid), { phone: ph });
     window.toggleLoader(false);
-  }).catch(err => { window.toggleLoader(false); Swal.fire('Error', err.message, 'error'); });
+  }).catch(err => {
+    window.toggleLoader(false);
+    if (err.code === 'auth/email-already-in-use') {
+      Swal.fire('Error', 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে', 'error');
+    } else if (err.code === 'auth/weak-password') {
+      Swal.fire('Error', 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে', 'error');
+    } else if (err.code === 'auth/invalid-email') {
+      Swal.fire('Error', 'ইমেইল ঠিকানা সঠিক নয়', 'error');
+    } else {
+      Swal.fire('Error', err.message, 'error');
+    }
+  });
 }
 
 export function handleLogout() {
