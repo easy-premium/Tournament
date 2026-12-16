@@ -3,6 +3,7 @@ import { auth, db, ref, set, onValue, signInWithEmailAndPassword, createUserWith
 export let currentUser = null;
 export let depositBal = 0;
 export let winningBal = 0;
+export let userPhone = "";
 
 export function initAuth() {
   onAuthStateChanged(auth, u => {
@@ -17,17 +18,26 @@ export function initAuth() {
       document.getElementById('ep-email').value = u.email;
       document.getElementById('refer-code-display').innerText = u.uid.substring(0,6).toUpperCase();
 
-      onValue(ref(db, 'users/' + u.uid), s => {
-        const d = s.val();
-        if (d) {
-          depositBal = d.deposit || 0;
-          winningBal = d.winning || 0;
-          document.getElementById('profile-bal-dep').innerText = depositBal;
-          document.getElementById('profile-bal-win').innerText = winningBal;
-          document.getElementById('wallet-balance-display').innerText = (depositBal + winningBal);
-          document.getElementById('withdraw-available').innerText = winningBal;
-          if (d.phone) document.getElementById('ep-phone').value = d.phone;
-        }
+      // ==== user_map থেকে ফোন নম্বর বের করি ====
+      onValue(ref(db, 'user_map/' + u.uid), s => {
+        const map = s.val();
+        if (!map || !map.phone) return;
+        userPhone = map.phone;
+        document.getElementById('ep-phone').value = userPhone;
+
+        // ==== আলামিনের স্ট্রাকচার অনুযায়ী users/<phone> থেকে পড়ি ====
+        onValue(ref(db, 'users/' + userPhone), s2 => {
+          const d = s2.val();
+          if (d) {
+            depositBal = d['acount-balance'] || 0;
+            winningBal = 0;
+            document.getElementById('profile-bal-dep').innerText = depositBal;
+            document.getElementById('profile-bal-win').innerText = winningBal;
+            document.getElementById('wallet-balance-display').innerText = depositBal;
+            document.getElementById('withdraw-available').innerText = depositBal;
+            if (d.phone) document.getElementById('ep-phone').value = d.phone;
+          }
+        });
       });
     }
 
@@ -73,12 +83,29 @@ export function emailRegister() {
   const promo = document.getElementById('reg-promo').value;
   if (!n || !e || !ph || !p) return Swal.fire('Error', 'Fill all fields', 'error');
   window.toggleLoader(true);
+
   createUserWithEmailAndPassword(auth, e, p).then(c => {
     updateProfile(c.user, { displayName: n });
-    set(ref(db, 'users/' + c.user.uid), {
-      username: n, email: e, phone: ph, deposit: 0, winning: 0,
-      promo: promo || '', joinedAt: serverTimestamp()
+
+    const uid = 'UID_' + Date.now();
+    // ==== আলামিনের ডাটাবেজ স্ট্রাকচার অনুযায়ী ====
+    set(ref(db, 'users/' + ph), {
+      uid: uid,
+      username: n,
+      email: e,
+      phone: ph,
+      promo: promo || 'none',
+      refBy: 'none',
+      'acount-balance': 0,
+      'last-bonus-date': '',
+      'amount-history': {
+        time: new Date().toISOString(),
+        transactionuid: { amount: 0, info: 'Signup' }
+      },
+      joinedAt: serverTimestamp()
     });
+    // Firebase Auth UID → phone ম্যাপ
+    set(ref(db, 'user_map/' + c.user.uid), { phone: ph });
     window.toggleLoader(false);
   }).catch(err => { window.toggleLoader(false); Swal.fire('Error', err.message, 'error'); });
 }
