@@ -1,5 +1,5 @@
 import { db, ref, set, onValue, push, update, get, serverTimestamp } from "./firebase-config.js";
-import { currentUser, depositBal, winningBal } from "./auth.js";
+import { currentUser, depositBal, winningBal, userPhone } from "./auth.js";
 
 export let rawMatches = [];
 export let activeCategories = {};
@@ -278,6 +278,7 @@ export function closeJoinPage() {
 }
 
 export async function confirmJoin() {
+  if (!currentUser) return Swal.fire('Error', 'Please login first', 'error');
   if (userJoinedMatches.includes(currentJoinId)) return Swal.fire({ icon: 'warning', title: 'Already Joined', text: 'You have already joined!' });
   if (allParticipants[currentJoinId]) {
     const ex = Object.values(allParticipants[currentJoinId]).find(p => p.joinedBy === currentUser.uid);
@@ -288,13 +289,13 @@ export async function confirmJoin() {
   inps.forEach(i => { if (i.value) names.push(i.value); });
   if (names.length !== inps.length) return Swal.fire('Error', 'Fill all names', 'error');
   const total = currentEntryFee * names.length;
-  if ((depositBal + winningBal) < total) return Swal.fire('Error', 'Insufficient Balance', 'error');
+  if (depositBal < total) return Swal.fire('Error', 'Insufficient Balance', 'error');
   const key = document.querySelector('.join-btn-full').dataset.key;
-  let d = depositBal, w = winningBal, rem = total;
-  if (d >= rem) { d -= rem; rem = 0; } else { rem -= d; d = 0; w -= rem; }
+  const newBal = depositBal - total;
+
   window.toggleLoader(true);
   try {
-    await update(ref(db, 'users/' + currentUser.uid), { deposit: d, winning: w });
+    await update(ref(db, 'users/' + userPhone), { 'acount-balance': newBal });
     for (let n of names) await push(ref(db, 'match_participants/' + currentJoinId), { ign: n, joinedBy: currentUser.uid, kills: 0, win: 0 });
     const mRef = ref(db, 'matches/' + key);
     const snap = await get(mRef);
