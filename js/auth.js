@@ -1,4 +1,4 @@
-import { auth, db, ref, set, onValue, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, serverTimestamp } from "./firebase-config.js";
+import { auth, db, ref, set, get, onValue, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, serverTimestamp } from "./firebase-config.js";
 
 export let currentUser = null;
 export let depositBal = 0;
@@ -96,8 +96,20 @@ export function emailRegister() {
   if (!n || !e || !ph || !p) return Swal.fire('Error', 'Fill all fields', 'error');
   window.toggleLoader(true);
 
-  createUserWithEmailAndPassword(auth, e, p).then(c => {
+  createUserWithEmailAndPassword(auth, e, p).then(async c => {
     updateProfile(c.user, { displayName: n });
+
+    // ==== app_settings থেকে সাইনআপ বোনাস পড়া (singup_bonus / signup_bonus) ====
+    let bonusAmount = 0;
+    try {
+      const settingsSnap = await get(ref(db, 'app_settings'));
+      if (settingsSnap.exists()) {
+        const settings = settingsSnap.val();
+        bonusAmount = parseFloat(settings.singup_bonus ?? settings.signup_bonus ?? 0) || 0;
+      }
+    } catch (bonusErr) {
+      console.error("Signup bonus fetch error:", bonusErr);
+    }
 
     const uid = 'UID_' + Date.now();
     // ==== আলামিনের ডাটাবেজ স্ট্রাকচার অনুযায়ী ====
@@ -108,11 +120,11 @@ export function emailRegister() {
       phone: ph,
       promo: promo || 'none',
       refBy: 'none',
-      'acount-balance': 0,
+      'acount-balance': bonusAmount,
       'last-bonus-date': '',
       'amount-history': {
         time: new Date().toISOString(),
-        transactionuid: { amount: 0, info: 'Signup' }
+        transactionuid: { amount: bonusAmount, info: 'Signup' }
       },
       joinedAt: serverTimestamp()
     });
