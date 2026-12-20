@@ -102,15 +102,33 @@ function initSettings() {
       setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
     }
 
-    // ==== ব্যানার: শুধু একটি ব্যানার (banner1) ====
+    // ==== ব্যানার: শুধু একটি ব্যানার (banner1) — উন্নত ও নিরাপদ ====
     if (d.banners) {
       const w = document.getElementById('banner-slider-wrapper');
       if (w) {
-        const firstBanner = Object.values(d.banners).find(b => b && (b.img || b.image || b.link));
+        const bannerValues = Array.isArray(d.banners)
+          ? d.banners
+          : Object.values(d.banners);
+
+        const firstBanner = bannerValues.find(
+          b => b && typeof b === 'object' && (b.img || b.image || b.link)
+        );
+
         if (firstBanner) {
           const imgUrl = firstBanner.img || firstBanner.image || firstBanner.link;
-          const clickAttr = firstBanner.url ? `onclick="window.open('${firstBanner.url}','_blank')"` : "";
-          w.innerHTML = `<div class="slide" ${clickAttr}><img src="${imgUrl}" alt="banner" onerror="this.style.display='none'"></div>`;
+          const targetUrl = firstBanner.url || '';
+          const safeUrl = targetUrl.replace(/'/g, "\\'");
+
+          const clickAttr = targetUrl
+            ? `onclick="window.open('${safeUrl}','_blank')" style="cursor:pointer"`
+            : "";
+
+          w.innerHTML = `
+            <div class="slide" ${clickAttr}>
+              <img src="${imgUrl}" alt="banner" loading="lazy"
+                   onerror="console.warn('Banner image failed:', this.src); this.style.background='linear-gradient(135deg,#e2e8f0,#cbd5e1)'; this.alt='Banner';"
+                   style="width:100%;height:180px;object-fit:cover;display:block;">
+            </div>`;
         } else {
           w.innerHTML = '';
         }
@@ -123,6 +141,7 @@ function startTimers() {
   setInterval(() => {
     document.querySelectorAll('.match-countdown').forEach(e => {
       const t = parseInt(e.dataset.time);
+      if (isNaN(t)) { e.innerText = "Time TBA"; return; }   // ✅ NaN প্রতিরোধ
       const diff = t - new Date().getTime();
       if (diff < 0) e.innerText = "Match Started";
       else {
