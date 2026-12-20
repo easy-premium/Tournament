@@ -45,16 +45,34 @@ function navigateSub(t) {
     return;
   }
 
+  // ==== Transaction History ক্লিক করলে সরাসরি নতুন হিস্ট্রি পেজে রিডাইরেক্ট ====
+  if (t === 'history') {
+    // বর্তমান লগইন করা ইউজারের ফোন নম্বর localStorage থেকে নেওয়া
+    // (অথবা auth.js থেকে userPhone ইমপোর্ট করেও ব্যবহার করা যাবে)
+    const currentPhone = localStorage.getItem('userPhone') || '';
+    const baseUrl = "https://easy-premium.github.io/Tournament/TransactionHistory/index.html";
+    const finalUrl = currentPhone ? `${baseUrl}?user=${encodeURIComponent(currentPhone)}` : baseUrl;
+    window.location.href = finalUrl;
+    return;
+  }
+
   toggleLoader(true);
   setTimeout(() => {
     document.querySelectorAll('.app-section').forEach(e => e.classList.remove('active'));
     document.body.classList.add('sub-page');
     document.querySelector('.tab-bar').classList.add('hidden');
-    const map = { wallet: 'wallet-view', withdraw: 'withdraw-view', history: 'history-view', notifications: 'notifications-view', refer: 'refer-view', 'edit-profile': 'edit-profile-view', developer: 'developer-view' };
+    const map = {
+      wallet: 'wallet-view',
+      withdraw: 'withdraw-view',
+      history: 'history-view',
+      notifications: 'notifications-view',
+      refer: 'refer-view',
+      'edit-profile': 'edit-profile-view',
+      developer: 'developer-view'
+    };
     const targetId = map[t];
     if (targetId) document.getElementById(targetId).classList.add('active');
-    if (t === 'history') loadHistory();
-    else if (t === 'notifications') loadNotifs();
+    if (t === 'notifications') loadNotifs();
     toggleLoader(false);
   }, 200);
 }
@@ -90,7 +108,6 @@ function initSettings() {
     if (d.banners) {
       const w = document.getElementById('banner-slider-wrapper');
       if (w) {
-        // প্রথম যেই অবজেক্টে ছবির লিংক আছে সেটা খুঁজে বের করবে
         const firstBanner = Object.values(d.banners).find(b => b && (b.img || b.image || b.link));
         if (firstBanner) {
           const imgUrl = firstBanner.img || firstBanner.image || firstBanner.link;
