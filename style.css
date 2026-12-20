@@ -54,15 +54,45 @@ body.sub-page{padding-bottom:0}
 .home-content-wrapper{padding:15px}
 
 /* ==== BANNER: পুরো স্ক্রিন জুড়ে, ডান-বামে ফাঁকা নেই ==== */
-.hero-banner{overflow:hidden;background:#fff;position:relative;width:100%;padding:0;margin:0}
-.slider-container{width:100%;position:relative;overflow:hidden;background:#fff;padding:0;margin:0}
-.slider-wrapper{display:block;width:100%;padding:0;margin:0}
-.slide{display:block;width:100%;padding:0;margin:0;cursor:pointer}
+.hero-banner{
+  overflow:hidden;
+  background:#f1f5f9;
+  position:relative;
+  width:100%;
+  padding:0;
+  margin:0;
+}
+.slider-container{
+  width:100%;
+  position:relative;
+  overflow:hidden;
+  background:#f1f5f9;
+  padding:0;
+  margin:0;
+  min-height:180px;
+}
+.slider-wrapper{
+  display:block;
+  width:100%;
+  min-height:180px;
+  padding:0;
+  margin:0;
+  background:#f1f5f9;
+}
+.slide{
+  display:block;
+  width:100%;
+  min-height:180px;
+  padding:0;
+  margin:0;
+  cursor:pointer;
+  background:#f1f5f9;
+}
 .slide img{
   display:block;
   width:100%;
-  height:auto;
-  min-height:150px;
+  height:180px;
+  min-height:180px;
   object-fit:cover;
   object-position:center;
   margin:0;
