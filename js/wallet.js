@@ -4,8 +4,14 @@ import { currentUser, depositBal, winningBal, userPhone } from "./auth.js";
 const PAYMENT_GATE_URL = "https://payment-topaz-nine.vercel.app/";
 const MODERATOR_NAME = "ALAMIN";
 
-// ===== Add Money -> পেমেন্ট গেটে রিডাইরেক্ট (ফোন নম্বর দিয়ে) =====
+// ✅ ডুয়াল ক্লিক / বারবার ক্লিক প্রতিরোধের ফ্ল্যাগ
+let _paymentRedirecting = false;
+
+// ===== Add Money -> পেমেন্ট গেটে রিডাইরেক্ট (একই ট্যাবে, ডুয়াল ক্লিক প্রতিরোধ) =====
 export function openPaymentGate() {
+  // ✅ ইতিমধ্যে রিডাইরেক্ট চলছে — দ্বিতীয়বার ক্লিক কাজ করবে না
+  if (_paymentRedirecting) return;
+
   if (!currentUser) {
     return Swal.fire('Error', 'Please login first', 'error');
   }
@@ -13,8 +19,16 @@ export function openPaymentGate() {
   if (!phone) {
     return Swal.fire('Error', 'Phone number not found', 'error');
   }
+
+  _paymentRedirecting = true;
+
   const url = `${PAYMENT_GATE_URL}?moderator=${encodeURIComponent(MODERATOR_NAME)}&user=${encodeURIComponent(phone)}`;
-  window.open(url, '_blank');
+
+  // ✅ একই ট্যাবে ওপেন (নতুন ট্যাবে নয়)
+  window.location.href = url;
+
+  // ✅ ৩ সেকেন্ড পর ফ্ল্যাগ রিসেট (যদি রিডাইরেক্ট বাতিল হয় বা ব্যাক করে আসে)
+  setTimeout(() => { _paymentRedirecting = false; }, 3000);
 }
 
 // পুরনো ম্যানুয়াল ফাংশন (খালি রাখা — এরর এড়াতে)
