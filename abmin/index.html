@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,8 +16,6 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif}
 body{background:var(--bg);color:var(--text);min-height:100vh}
-
-/* Layout */
 .sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:var(--sidebar);color:#fff;padding:20px 0;overflow-y:auto;z-index:100}
 .sidebar-logo{padding:0 20px 25px;border-bottom:1px solid #1e293b;margin-bottom:15px}
 .sidebar-logo h2{font-size:20px;font-weight:700;color:#fff}
@@ -26,15 +24,11 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .nav-item:hover{background:#1e293b;color:#fff}
 .nav-item.active{background:#1e293b;color:#fff;border-left-color:var(--primary)}
 .nav-item i{width:20px;font-size:16px}
-
 .main{margin-left:260px;padding:20px;min-height:100vh}
 .topbar{background:var(--card);padding:15px 25px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .topbar h1{font-size:22px;font-weight:700}
-
 .content-section{display:none}
 .content-section.active{display:block}
-
-/* Cards */
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px}
 .stat-card{background:var(--card);padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);border-left:4px solid var(--primary)}
 .stat-card.green{border-left-color:var(--success)}
@@ -42,7 +36,6 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .stat-card.yellow{border-left-color:var(--warning)}
 .stat-label{font-size:13px;color:var(--text-light);font-weight:600;text-transform:uppercase;margin-bottom:8px}
 .stat-value{font-size:28px;font-weight:800;color:var(--text)}
-
 .card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04);margin-bottom:20px}
 .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid var(--border)}
 .card-title{font-size:17px;font-weight:700}
@@ -52,8 +45,6 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .btn.red{background:var(--danger)}
 .btn.yellow{background:var(--warning);color:#000}
 .btn.small{padding:6px 12px;font-size:12px}
-
-/* Tables */
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{background:#f8fafc;padding:12px;text-align:left;font-weight:700;color:var(--text-light);text-transform:uppercase;font-size:11px;border-bottom:2px solid var(--border)}
@@ -64,8 +55,6 @@ tr:hover td{background:#f8fafc}
 .badge.red{background:#fee2e2;color:#991b1b}
 .badge.yellow{background:#fef3c7;color:#92400e}
 .badge.blue{background:#dbeafe;color:#1e40af}
-
-/* Forms */
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .form-group{margin-bottom:15px}
 .form-group.full{grid-column:1/-1}
@@ -73,28 +62,28 @@ tr:hover td{background:#f8fafc}
 .form-input{width:100%;padding:11px;border:2px solid var(--border);border-radius:8px;font-size:14px;outline:none;transition:.2s;font-family:inherit}
 .form-input:focus{border-color:var(--primary)}
 textarea.form-input{min-height:80px;resize:vertical}
-
-/* Modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 .modal.active{display:flex}
 .modal-box{background:#fff;border-radius:16px;width:100%;max-width:600px;padding:25px;max-height:90vh;overflow-y:auto}
 .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .modal-title{font-size:20px;font-weight:700}
 .modal-close{background:none;border:none;font-size:24px;cursor:pointer;color:var(--text-light)}
-
+.search-input{padding:9px 14px;border:2px solid var(--border);border-radius:8px;font-size:14px;outline:none;width:250px;font-family:inherit}
+.search-input:focus{border-color:var(--primary)}
+.empty-row{text-align:center;padding:20px;color:var(--text-light)}
 @media(max-width:768px){
   .sidebar{transform:translateX(-100%);transition:.3s}
   .sidebar.open{transform:translateX(0)}
   .main{margin-left:0}
   .form-grid{grid-template-columns:1fr}
   .mobile-toggle{display:block!important}
+  .search-input{width:100%}
 }
 .mobile-toggle{display:none;background:var(--primary);color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:16px}
 </style>
 </head>
 <body>
 
-<!-- MAIN APP -->
 <div id="app" style="display:block;">
   <div class="sidebar" id="sidebar">
     <div class="sidebar-logo">
@@ -118,7 +107,7 @@ textarea.form-input{min-height:80px;resize:vertical}
         <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
         <h1 id="page-title">Dashboard</h1>
       </div>
-      <div style="font-size:14px;color:var(--text-light)">Direct Admin Mode (No Security)</div>
+      <div style="font-size:14px;color:var(--text-light)">Direct Admin Mode</div>
     </div>
 
     <!-- DASHBOARD -->
@@ -156,8 +145,11 @@ textarea.form-input{min-height:80px;resize:vertical}
     <!-- USERS -->
     <div id="section-users" class="content-section">
       <div class="card">
-        <div class="card-header"><div class="card-title">All Users</div></div>
-        <div class="table-wrap"><table><thead><tr><th>Username</th><th>Email</th><th>Phone</th><th>Deposit</th><th>Winning</th><th>Action</th></tr></thead><tbody id="users-table"></tbody></table></div>
+        <div class="card-header">
+          <div class="card-title">All Users</div>
+          <input type="text" class="search-input" placeholder="Search by phone / email / username..." oninput="renderUsers(this.value)">
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Phone (Key)</th><th>Username</th><th>Email</th><th>UID</th><th>Balance (৳)</th><th>Action</th></tr></thead><tbody id="users-table"></tbody></table></div>
       </div>
     </div>
 
@@ -172,8 +164,11 @@ textarea.form-input{min-height:80px;resize:vertical}
     <!-- TRANSACTIONS -->
     <div id="section-transactions" class="content-section">
       <div class="card">
-        <div class="card-header"><div class="card-title">All Transactions</div></div>
-        <div class="table-wrap"><table><thead><tr><th>User ID</th><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody id="transactions-table"></tbody></table></div>
+        <div class="card-header">
+          <div class="card-title">All Transactions</div>
+          <input type="text" class="search-input" placeholder="Search type / method / status..." oninput="renderTransactions(this.value)">
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Phone</th><th>User Name</th><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody id="transactions-table"></tbody></table></div>
       </div>
     </div>
 
@@ -212,13 +207,13 @@ textarea.form-input{min-height:80px;resize:vertical}
           <div class="form-group"><label class="form-label">Rocket Number</label><input type="text" id="set-rocket" class="form-input"></div>
           <div class="form-group"><label class="form-label">Support Link</label><input type="text" id="set-support" class="form-input"></div>
           <div class="form-group"><label class="form-label">Shop Link</label><input type="text" id="set-shop" class="form-input"></div>
+          <div class="form-group"><label class="form-label">Signup Bonus (৳)</label><input type="number" id="set-signup-bonus" class="form-input" value="10"></div>
           <div class="form-group full"><label class="form-label">Popup Text (Startup)</label><textarea id="set-popup-text" class="form-input"></textarea></div>
           <div class="form-group"><label class="form-label">Show Popup</label><select id="set-show-popup" class="form-input"><option value="true">Yes</option><option value="false">No</option></select></div>
         </div>
         <button class="btn green" onclick="saveSettings()"><i class="fas fa-save"></i> Save Settings</button>
       </div>
     </div>
-
   </div>
 </div>
 
@@ -228,7 +223,7 @@ textarea.form-input{min-height:80px;resize:vertical}
     <div class="modal-header"><div class="modal-title" id="match-modal-title">Add Match</div><button class="modal-close" onclick="document.getElementById('match-modal').classList.remove('active')">&times;</button></div>
     <input type="hidden" id="m-key">
     <div class="form-grid">
-      <div class="form-group full"><label class="form-label">Title</label><input type="text" id="m-title" class="form-input" placeholder="Free Fire Solo Match"></div>
+      <div class="form-group full"><label class="form-label">Title</label><input type="text" id="m-title" class="form-input"></div>
       <div class="form-group"><label class="form-label">Category</label><select id="m-category" class="form-input"></select></div>
       <div class="form-group"><label class="form-label">Type</label><select id="m-type" class="form-input"><option>Solo</option><option>Duo</option><option>Squad</option></select></div>
       <div class="form-group"><label class="form-label">Entry Fee (৳)</label><input type="number" id="m-entry" class="form-input" value="20"></div>
@@ -237,8 +232,8 @@ textarea.form-input{min-height:80px;resize:vertical}
       <div class="form-group"><label class="form-label">Map</label><input type="text" id="m-map" class="form-input" value="Bermuda"></div>
       <div class="form-group"><label class="form-label">Total Slots</label><input type="number" id="m-total" class="form-input" value="48"></div>
       <div class="form-group"><label class="form-label">Status</label><select id="m-status" class="form-input"><option>Upcoming</option><option>Ongoing</option><option>Finished</option></select></div>
-      <div class="form-group"><label class="form-label">Match Time (text)</label><input type="text" id="m-time" class="form-input" placeholder="2025-01-15 20:00"></div>
-      <div class="form-group"><label class="form-label">Timestamp (ms)</label><input type="number" id="m-timestamp" class="form-input" placeholder="1736956800000"></div>
+      <div class="form-group"><label class="form-label">Match Time (text)</label><input type="text" id="m-time" class="form-input"></div>
+      <div class="form-group"><label class="form-label">Timestamp (ms)</label><input type="number" id="m-timestamp" class="form-input"></div>
       <div class="form-group"><label class="form-label">Room ID</label><input type="text" id="m-roomid" class="form-input"></div>
       <div class="form-group"><label class="form-label">Room Pass</label><input type="text" id="m-roompass" class="form-input"></div>
       <div class="form-group full"><label class="form-label">Prize Description</label><textarea id="m-prizedesc" class="form-input"></textarea></div>
@@ -250,7 +245,8 @@ textarea.form-input{min-height:80px;resize:vertical}
 <!-- CATEGORY MODAL -->
 <div id="category-modal" class="modal">
   <div class="modal-box" style="max-width:400px">
-    <div class="modal-header"><div class="modal-title">Add Category</div><button class="modal-close" onclick="document.getElementById('category-modal').classList.remove('active')">&times;</button></div>
+    <div class="modal-header"><div class="modal-title" id="category-modal-title">Add Category</div><button class="modal-close" onclick="document.getElementById('category-modal').classList.remove('active')">&times;</button></div>
+    <input type="hidden" id="c-key-old">
     <div class="form-group"><label class="form-label">Key (unique, e.g. freefire)</label><input type="text" id="c-key" class="form-input"></div>
     <div class="form-group"><label class="form-label">Display Name</label><input type="text" id="c-name" class="form-input"></div>
     <div class="form-group"><label class="form-label">Image URL</label><input type="text" id="c-img" class="form-input"></div>
@@ -271,11 +267,11 @@ textarea.form-input{min-height:80px;resize:vertical}
 <!-- USER BALANCE MODAL -->
 <div id="balance-modal" class="modal">
   <div class="modal-box" style="max-width:400px">
-    <div class="modal-header"><div class="modal-title">Update Balance</div><button class="modal-close" onclick="document.getElementById('balance-modal').classList.remove('active')">&times;</button></div>
-    <input type="hidden" id="bal-uid">
-    <div class="form-group"><label class="form-label">Deposit Balance</label><input type="number" id="bal-dep" class="form-input"></div>
-    <div class="form-group"><label class="form-label">Winning Balance</label><input type="number" id="bal-win" class="form-input"></div>
-    <button class="btn green" onclick="updateUserBalance()" style="width:100%">Update</button>
+    <div class="modal-header"><div class="modal-title">Update User Balance</div><button class="modal-close" onclick="document.getElementById('balance-modal').classList.remove('active')">&times;</button></div>
+    <input type="hidden" id="bal-phone">
+    <div class="form-group"><label class="form-label">Phone</label><input type="text" id="bal-phone-display" class="form-input" disabled></div>
+    <div class="form-group"><label class="form-label">Balance (acount-balance) ৳</label><input type="number" id="bal-amount" class="form-input"></div>
+    <button class="btn green" onclick="updateUserBalance()" style="width:100%">Update Balance</button>
   </div>
 </div>
 
@@ -283,7 +279,6 @@ textarea.form-input{min-height:80px;resize:vertical}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getDatabase, ref, set, onValue, push, update, get, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-// আপনার index(3).html এর সেম ফায়ারবেস কনফিগারেশন
 const firebaseConfig = {
   apiKey: "AIzaSyAV9XwfLSZIHIZrOPKGnnsSUBetqboqFPw",
   authDomain: "sojib-xmod.firebaseapp.com",
@@ -316,8 +311,10 @@ window.openBalanceModal = openBalanceModal;
 window.updateUserBalance = updateUserBalance;
 window.loadResultEditor = loadResultEditor;
 window.updateParticipant = updateParticipant;
+window.renderUsers = renderUsers;
+window.renderTransactions = renderTransactions;
+window.deleteUser = deleteUser;
 
-// সরাসরি ডাটা লোড শুরু (কোনো লগইন নেই)
 initDataListeners();
 
 function initDataListeners() {
@@ -346,13 +343,13 @@ function renderMatches() {
   if(!entries.length) { t.innerHTML = '<tr><td colspan="8" class="empty-row">No matches yet</td></tr>'; return; }
   t.innerHTML = entries.map(([k,m]) => `
     <tr>
-      <td><b>${m.title}</b></td>
+      <td><b>${m.title || ''}</b></td>
       <td>${allCategories[m.categoryId]?.name || m.categoryId || '-'}</td>
-      <td>${m.type}</td>
-      <td>৳${m.entry}</td>
-      <td>৳${m.total_prize}</td>
+      <td>${m.type || '-'}</td>
+      <td>৳${m.entry || 0}</td>
+      <td>৳${m.total_prize || 0}</td>
       <td>${m.joined || 0}/${m.total || 48}</td>
-      <td><span class="badge ${m.status==='Finished'?'green':m.status==='Ongoing'?'yellow':'blue'}">${m.status}</span></td>
+      <td><span class="badge ${m.status==='Finished'?'green':m.status==='Ongoing'?'yellow':'blue'}">${m.status || '-'}</span></td>
       <td>
         <button class="btn small" onclick="openMatchModal('${k}')"><i class="fas fa-edit"></i></button>
         <button class="btn small red" onclick="deleteMatch('${k}')"><i class="fas fa-trash"></i></button>
@@ -400,8 +397,13 @@ async function saveMatch() {
     prize_desc: document.getElementById('m-prizedesc').value
   };
   if(!data.title) return Swal.fire('Error','Title required','error');
-  if(key) await update(ref(db, 'matches/' + key), data);
-  else { const k = push(ref(db, 'matches')).key; await set(ref(db, 'matches/' + k), { ...data, joined: 0 }); }
+  if(key) {
+    data.joined = allMatches[key]?.joined || 0; // ✅ joined সংরক্ষণ
+    await update(ref(db, 'matches/' + key), data);
+  } else {
+    const k = push(ref(db, 'matches')).key;
+    await set(ref(db, 'matches/' + k), { ...data, joined: 0 });
+  }
   document.getElementById('match-modal').classList.remove('active');
   Swal.fire({icon:'success', title:'Saved', timer:1200, showConfirmButton:false});
 }
@@ -414,32 +416,45 @@ async function deleteMatch(key) {
 // ============= CATEGORIES =============
 function renderCategories() {
   const t = document.getElementById('categories-table');
-  const entries = Object.entries(allCategories);
+  const entries = Object.entries(allCategories).filter(([k]) => k !== 'length'); // null/array এড়াতে
   if(!entries.length) { t.innerHTML = '<tr><td colspan="4" class="empty-row">No categories</td></tr>'; return; }
   t.innerHTML = entries.map(([k,v]) => `
     <tr>
-      <td><img src="${v.img}" style="width:50px;height:30px;object-fit:cover;border-radius:4px"></td>
-      <td><b>${v.name}</b></td>
+      <td><img src="${v?.img || ''}" style="width:50px;height:30px;object-fit:cover;border-radius:4px"></td>
+      <td><b>${v?.name || ''}</b></td>
       <td><code>${k}</code></td>
-      <td><button class="btn small red" onclick="deleteCategory('${k}')"><i class="fas fa-trash"></i></button></td>
+      <td>
+        <button class="btn small" onclick="openCategoryModal('${k}')"><i class="fas fa-edit"></i></button>
+        <button class="btn small red" onclick="deleteCategory('${k}')"><i class="fas fa-trash"></i></button>
+      </td>
     </tr>`).join('');
 }
 
 function populateCategorySelect() {
   const sel = document.getElementById('m-category');
-  sel.innerHTML = Object.entries(allCategories).map(([k,v]) => `<option value="${k}">${v.name}</option>`).join('');
+  sel.innerHTML = Object.entries(allCategories).filter(([k]) => k !== 'length').map(([k,v]) => `<option value="${k}">${v?.name || k}</option>`).join('');
 }
 
-function openCategoryModal() { document.getElementById('category-modal').classList.add('active'); }
+function openCategoryModal(key) {
+  document.getElementById('category-modal').classList.add('active');
+  const c = key ? allCategories[key] : null;
+  document.getElementById('category-modal-title').innerText = c ? 'Edit Category' : 'Add Category';
+  document.getElementById('c-key-old').value = key || '';
+  document.getElementById('c-key').value = key || '';
+  document.getElementById('c-name').value = c?.name || '';
+  document.getElementById('c-img').value = c?.img || '';
+}
 
 async function saveCategory() {
+  const oldKey = document.getElementById('c-key-old').value;
   const k = document.getElementById('c-key').value.trim();
   const n = document.getElementById('c-name').value.trim();
   const img = document.getElementById('c-img').value.trim();
   if(!k || !n) return Swal.fire('Error','Key & Name required','error');
+  // যদি key পরিবর্তন হয়, পুরনোটা মুছে নতুনটা বসাতে হবে
+  if(oldKey && oldKey !== k) await remove(ref(db, 'categories/' + oldKey));
   await set(ref(db, 'categories/' + k), { name: n, img });
   document.getElementById('category-modal').classList.remove('active');
-  document.getElementById('c-key').value = ''; document.getElementById('c-name').value = ''; document.getElementById('c-img').value = '';
   Swal.fire({icon:'success', title:'Saved', timer:1200, showConfirmButton:false});
 }
 
@@ -449,36 +464,49 @@ async function deleteCategory(k) {
 }
 
 // ============= USERS =============
-function renderUsers() {
+function renderUsers(search = '') {
   const t = document.getElementById('users-table');
-  const entries = Object.entries(allUsers);
+  const q = (search || '').toLowerCase();
+  let entries = Object.entries(allUsers);
+  if(q) entries = entries.filter(([phone, u]) =>
+    phone.toLowerCase().includes(q) ||
+    (u?.username || '').toLowerCase().includes(q) ||
+    (u?.email || '').toLowerCase().includes(q)
+  );
   if(!entries.length) { t.innerHTML = '<tr><td colspan="6" class="empty-row">No users</td></tr>'; return; }
-  t.innerHTML = entries.map(([uid,u]) => `
+  t.innerHTML = entries.map(([phone,u]) => `
     <tr>
-      <td><b>${u.username || 'N/A'}</b></td>
-      <td>${u.email || '-'}</td>
-      <td>${u.phone || '-'}</td>
-      <td>৳${u.deposit || 0}</td>
-      <td>৳${u.winning || 0}</td>
-      <td><button class="btn small yellow" onclick="openBalanceModal('${uid}',${u.deposit||0},${u.winning||0})"><i class="fas fa-edit"></i> Balance</button></td>
+      <td><code>${phone}</code></td>
+      <td><b>${u?.username || 'N/A'}</b></td>
+      <td>${u?.email || '-'}</td>
+      <td><small>${u?.uid || '-'}</small></td>
+      <td>৳${Number(u?.['acount-balance'] || 0)}</td>
+      <td>
+        <button class="btn small yellow" onclick="openBalanceModal('${phone}')"><i class="fas fa-edit"></i> Balance</button>
+        <button class="btn small red" onclick="deleteUser('${phone}')"><i class="fas fa-trash"></i></button>
+      </td>
     </tr>`).join('');
 }
 
-function openBalanceModal(uid, dep, win) {
-  document.getElementById('bal-uid').value = uid;
-  document.getElementById('bal-dep').value = dep;
-  document.getElementById('bal-win').value = win;
+function openBalanceModal(phone) {
+  const u = allUsers[phone] || {};
+  document.getElementById('bal-phone').value = phone;
+  document.getElementById('bal-phone-display').value = phone;
+  document.getElementById('bal-amount').value = Number(u['acount-balance'] || 0);
   document.getElementById('balance-modal').classList.add('active');
 }
 
 async function updateUserBalance() {
-  const uid = document.getElementById('bal-uid').value;
-  await update(ref(db, 'users/' + uid), {
-    deposit: parseFloat(document.getElementById('bal-dep').value) || 0,
-    winning: parseFloat(document.getElementById('bal-win').value) || 0
-  });
+  const phone = document.getElementById('bal-phone').value;
+  const amount = parseFloat(document.getElementById('bal-amount').value) || 0;
+  await update(ref(db, 'users/' + phone), { 'acount-balance': amount });
   document.getElementById('balance-modal').classList.remove('active');
-  Swal.fire({icon:'success', title:'Updated', timer:1200, showConfirmButton:false});
+  Swal.fire({icon:'success', title:'Balance Updated', timer:1200, showConfirmButton:false});
+}
+
+async function deleteUser(phone) {
+  const r = await Swal.fire({title:'Delete User?', text:`User ${phone} will be deleted`, icon:'warning', showCancelButton:true, confirmButtonText:'Yes, delete'});
+  if(r.isConfirmed) { await remove(ref(db, 'users/' + phone)); Swal.fire({icon:'success', title:'Deleted', timer:1200, showConfirmButton:false}); }
 }
 
 // ============= WITHDRAWALS =============
@@ -488,24 +516,28 @@ function renderWithdrawals() {
   if(!entries.length) { t.innerHTML = '<tr><td colspan="7" class="empty-row">No requests</td></tr>'; return; }
   t.innerHTML = entries.map(([k,w]) => `
     <tr>
-      <td><b>${w.userName}</b><br><small>${w.userEmail}</small></td>
-      <td>৳${w.amount}</td>
-      <td>${w.method}</td>
-      <td>${w.mobileNumber}</td>
-      <td><span class="badge ${w.status==='pending'?'yellow':w.status==='approved'?'green':'red'}">${w.status}</span></td>
-      <td>${w.timestamp}</td>
+      <td><b>${w.userName || 'N/A'}</b><br><small>${w.userEmail || ''}</small></td>
+      <td>৳${w.amount || 0}</td>
+      <td>${w.method || '-'}</td>
+      <td>${w.mobileNumber || '-'}</td>
+      <td><span class="badge ${w.status==='pending'?'yellow':w.status==='approved'?'green':'red'}">${w.status || '-'}</span></td>
+      <td>${w.timestamp || '-'}</td>
       <td>${w.status === 'pending' ? `
         <button class="btn small green" onclick="approveWithdraw('${k}')">Approve</button>
         <button class="btn small red" onclick="rejectWithdraw('${k}')">Reject</button>` : '-'}</td>
     </tr>`).join('');
 }
 
+// Withdraw Approve — শুধু স্ট্যাটাস আপডেট (টাকা আগেই কাটা হয়েছে)
 async function approveWithdraw(key) {
   const w = allWithdrawals[key];
   if(!w) return;
   const r = await Swal.fire({title:'Approve?', text:`Pay ৳${w.amount} to ${w.mobileNumber}`, icon:'question', showCancelButton:true, confirmButtonText:'Yes, approve'});
   if(!r.isConfirmed) return;
+
   await update(ref(db, 'withdraw_requests/' + key), { status: 'approved', approvedAt: new Date().toLocaleString() });
+
+  // ট্রানজেকশন আপডেট (uid দিয়ে)
   if(w.userId) {
     const txSnap = await get(ref(db, 'transactions/' + w.userId));
     const txs = txSnap.val() || {};
@@ -516,37 +548,69 @@ async function approveWithdraw(key) {
   Swal.fire({icon:'success', title:'Approved', timer:1200, showConfirmButton:false});
 }
 
+// Withdraw Reject — টাকা ফেরত (users/{phone}/acount-balance)
 async function rejectWithdraw(key) {
   const w = allWithdrawals[key];
   if(!w) return;
   const r = await Swal.fire({title:'Reject?', text:'Amount will be refunded to user', icon:'warning', showCancelButton:true, confirmButtonText:'Yes, reject'});
   if(!r.isConfirmed) return;
-  const userSnap = await get(ref(db, 'users/' + w.userId));
-  const user = userSnap.val() || {};
-  await update(ref(db, 'users/' + w.userId), { winning: (user.winning || 0) + w.amount });
+
+  // ✅ সঠিক ফোন নম্বর দিয়ে ব্যালেন্স ফেরত
+  const phone = w.phone || w.userPhone;
+  if (phone) {
+    const userSnap = await get(ref(db, 'users/' + phone));
+    const user = userSnap.val() || {};
+    const curBal = Number(user['acount-balance'] || 0);
+    await update(ref(db, 'users/' + phone), { 'acount-balance': curBal + Number(w.amount || 0) });
+  }
+
   await update(ref(db, 'withdraw_requests/' + key), { status: 'rejected', rejectedAt: new Date().toLocaleString() });
-  const txSnap = await get(ref(db, 'transactions/' + w.userId));
-  const txs = txSnap.val() || {};
-  for(const [tk, tv] of Object.entries(txs)) {
-    if(tv.requestId === key) await update(ref(db, 'transactions/' + w.userId + '/' + tk), { status: 'Rejected' });
+
+  if(w.userId) {
+    const txSnap = await get(ref(db, 'transactions/' + w.userId));
+    const txs = txSnap.val() || {};
+    for(const [tk, tv] of Object.entries(txs)) {
+      if(tv.requestId === key) await update(ref(db, 'transactions/' + w.userId + '/' + tk), { status: 'Rejected' });
+    }
   }
   Swal.fire({icon:'success', title:'Rejected & Refunded', timer:1500, showConfirmButton:false});
 }
 
 // ============= TRANSACTIONS =============
-function renderTransactions() {
+function renderTransactions(search = '') {
   const t = document.getElementById('transactions-table');
   const rows = [];
-  Object.entries(allTransactions).forEach(([uid, txs]) => {
-    Object.values(txs).forEach(tx => rows.push({ uid, ...tx }));
+  const q = (search || '').toLowerCase();
+
+  // uid → phone ম্যাপ তৈরি (নাম দেখানোর জন্য)
+  const uidToPhone = {};
+  Object.entries(allUsers).forEach(([phone, u]) => {
+    if(u?.uid) uidToPhone[u.uid] = phone;
   });
-  rows.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
-  if(!rows.length) { t.innerHTML = '<tr><td colspan="6" class="empty-row">No transactions</td></tr>'; return; }
-  t.innerHTML = rows.slice(0, 200).map(tx => `
+
+  Object.entries(allTransactions).forEach(([uid, txs]) => {
+    const phone = uidToPhone[uid] || uid.substring(0, 8) + '...';
+    const user = allUsers[phone] || {};
+    Object.values(txs).forEach(tx => rows.push({ phone, userName: user.username || '', ...tx }));
+  });
+
+  let filtered = rows;
+  if(q) filtered = rows.filter(r =>
+    (r.type || '').toLowerCase().includes(q) ||
+    (r.method || '').toLowerCase().includes(q) ||
+    (r.status || '').toLowerCase().includes(q) ||
+    (r.phone || '').toLowerCase().includes(q) ||
+    (r.userName || '').toLowerCase().includes(q)
+  );
+
+  filtered.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+  if(!filtered.length) { t.innerHTML = '<tr><td colspan="7" class="empty-row">No transactions</td></tr>'; return; }
+  t.innerHTML = filtered.slice(0, 300).map(tx => `
     <tr>
-      <td><code>${tx.uid.substring(0,8)}...</code></td>
-      <td>${tx.type}</td>
-      <td>৳${tx.amount}</td>
+      <td><code>${tx.phone}</code></td>
+      <td>${tx.userName || '-'}</td>
+      <td>${tx.type || '-'}</td>
+      <td>৳${tx.amount || 0}</td>
       <td>${tx.method || '-'}</td>
       <td><span class="badge ${tx.status==='Success'?'green':tx.status==='Pending'?'yellow':'red'}">${tx.status || '-'}</span></td>
       <td>${tx.date || '-'}</td>
@@ -581,10 +645,43 @@ async function loadResultEditor() {
       </tr>`).join('') + `</tbody></table></div>`;
 }
 
+// ✅ বিজয়ীর win টাকা ইউজারের acount-balance-এ যোগ করা হবে (আগে win=0 থাকলে)
 async function updateParticipant(matchKey, pid) {
   const kills = parseInt(document.getElementById('kill-' + pid).value) || 0;
-  const win = parseFloat(document.getElementById('win-' + pid).value) || 0;
-  await update(ref(db, 'match_participants/' + matchKey + '/' + pid), { kills, win });
+  const newWin = parseFloat(document.getElementById('win-' + pid).value) || 0;
+
+  const snap = await get(ref(db, 'match_participants/' + matchKey + '/' + pid));
+  const p = snap.val() || {};
+  const oldWin = Number(p.win || 0);
+
+  await update(ref(db, 'match_participants/' + matchKey + '/' + pid), { kills, win: newWin });
+
+  // ✅ নতুন win > পুরনো win হলে পার্থক্যটুকু ইউজারের ব্যালেন্সে যোগ
+  const diff = newWin - oldWin;
+  if (diff > 0 && p.joinedBy) {
+    // joinedBy হলো Firebase UID — uid → phone ম্যাপ দিয়ে ফোন বের করি
+    let phone = null;
+    Object.entries(allUsers).forEach(([ph, u]) => { if(u?.uid === p.joinedBy) phone = ph; });
+
+    if (phone) {
+      const userSnap = await get(ref(db, 'users/' + phone));
+      const user = userSnap.val() || {};
+      const curBal = Number(user['acount-balance'] || 0);
+      await update(ref(db, 'users/' + phone), { 'acount-balance': curBal + diff });
+
+      // হিস্ট্রিতে যোগ
+      const histKey = 'win_' + matchKey + '_' + Date.now();
+      await update(ref(db, 'users/' + phone + '/amount-history'), {
+        [histKey]: {
+          amount: diff,
+          time: new Date().toISOString(),
+          info: 'Match Winning',
+          type: 'income'
+        }
+      });
+    }
+  }
+
   Swal.fire({icon:'success', title:'Updated', timer:800, showConfirmButton:false});
 }
 
@@ -626,6 +723,7 @@ function loadSettingsForm(d) {
   document.getElementById('set-rocket').value = d.rocket_number || '';
   document.getElementById('set-support').value = d.support_link || '';
   document.getElementById('set-shop').value = d.shop_link || '';
+  document.getElementById('set-signup-bonus').value = d.singup_bonus ?? d.signup_bonus ?? 10; // ✅ singup_bonus
   document.getElementById('set-popup-text').value = d.popup_text || '';
   document.getElementById('set-show-popup').value = d.show_popup ? 'true' : 'false';
 }
@@ -640,6 +738,7 @@ async function saveSettings() {
     rocket_number: document.getElementById('set-rocket').value,
     support_link: document.getElementById('set-support').value,
     shop_link: document.getElementById('set-shop').value,
+    singup_bonus: parseFloat(document.getElementById('set-signup-bonus').value) || 10, // ✅ ডাটাবেজের বানান
     popup_text: document.getElementById('set-popup-text').value,
     show_popup: document.getElementById('set-show-popup').value === 'true'
   });
