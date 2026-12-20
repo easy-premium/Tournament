@@ -1,5 +1,5 @@
 import { db, ref, onValue } from "./firebase-config.js";
-import { initAuth, toggleAuthMode, emailLogin, emailRegister, handleLogout } from "./auth.js";
+import { initAuth, toggleAuthMode, emailLogin, emailRegister, handleLogout, userPhone } from "./auth.js";
 import {
   initMatches, openCategory, filterMatchTab, loadMyMatches, loadResults,
   openMatchDetails, openResultDetails, openPrizePool, checkRoom,
@@ -45,13 +45,11 @@ function navigateSub(t) {
     return;
   }
 
-  // ==== Transaction History ক্লিক করলে সরাসরি নতুন হিস্ট্রি পেজে রিডাইরেক্ট ====
+  // ==== Transaction History ক্লিক করলে সরাসরি TransactionHistory পেজে রিডাইরেক্ট ====
   if (t === 'history') {
-    // বর্তমান লগইন করা ইউজারের ফোন নম্বর localStorage থেকে নেওয়া
-    // (অথবা auth.js থেকে userPhone ইমপোর্ট করেও ব্যবহার করা যাবে)
-    const currentPhone = localStorage.getItem('userPhone') || '';
     const baseUrl = "https://easy-premium.github.io/Tournament/TransactionHistory/index.html";
-    const finalUrl = currentPhone ? `${baseUrl}?user=${encodeURIComponent(currentPhone)}` : baseUrl;
+    const phone = userPhone || "";
+    const finalUrl = phone ? `${baseUrl}?user=${encodeURIComponent(phone)}` : baseUrl;
     window.location.href = finalUrl;
     return;
   }
