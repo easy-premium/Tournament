@@ -89,17 +89,30 @@ function initSettings() {
     if (!d) return;
 
     if (d.app_name) document.title = d.app_name;
-    if (d.notice) document.getElementById('dynamic-notice').innerText = d.notice;
-    if (d.bkash_number) document.getElementById('bkash-num-display').innerText = d.bkash_number;
-    if (d.nagad_number) document.getElementById('nagad-num-display').innerText = d.nagad_number;
-    if (d.rocket_number) document.getElementById('rocket-num-display').innerText = d.rocket_number;
+
+    const noticeEl = document.getElementById('dynamic-notice');
+    if (noticeEl && d.notice) noticeEl.innerText = d.notice;
+
+    // ✅ element না থাকলে যেন এরর না হয় (এটাই মূল ফিক্স)
+    const bkashEl = document.getElementById('bkash-num-display');
+    if (bkashEl && d.bkash_number) bkashEl.innerText = d.bkash_number;
+
+    const nagadEl = document.getElementById('nagad-num-display');
+    if (nagadEl && d.nagad_number) nagadEl.innerText = d.nagad_number;
+
+    const rocketEl = document.getElementById('rocket-num-display');
+    if (rocketEl && d.rocket_number) rocketEl.innerText = d.rocket_number;
 
     supportLink = d.support_link || '';
     shopLink = d.shop_link || '';
 
     if (d.show_popup && d.popup_text) {
-      document.getElementById('startup-popup-content').innerHTML = d.popup_text.replace(/\n/g, '<br>');
-      setTimeout(() => document.getElementById('startup-modal').classList.add('active'), 800);
+      const sp = document.getElementById('startup-popup-content');
+      if (sp) sp.innerHTML = d.popup_text.replace(/\n/g, '<br>');
+      setTimeout(() => {
+        const sm = document.getElementById('startup-modal');
+        if (sm) sm.classList.add('active');
+      }, 800);
     }
 
     // ==== ব্যানার: শুধু একটি ব্যানার (banner1) — উন্নত ও নিরাপদ ====
@@ -141,7 +154,7 @@ function startTimers() {
   setInterval(() => {
     document.querySelectorAll('.match-countdown').forEach(e => {
       const t = parseInt(e.dataset.time);
-      if (isNaN(t)) { e.innerText = "Time TBA"; return; }   // ✅ NaN প্রতিরোধ
+      if (isNaN(t)) { e.innerText = "Time TBA"; return; }
       const diff = t - new Date().getTime();
       if (diff < 0) e.innerText = "Match Started";
       else {
