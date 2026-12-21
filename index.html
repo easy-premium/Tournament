@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>GB TUR ESPORTS</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -26,8 +26,8 @@
     <div class="auth-top-section"><div class="auth-title-large">Welcome Back</div><div class="auth-subtitle">Sign in to your account</div></div>
     <div class="auth-bottom-card">
       <div class="auth-card-title">Sign In</div>
-      <div class="auth-input-group"><input type="email" id="login-email" class="auth-input-field" placeholder="Email Address"></div>
-      <div class="auth-input-group"><input type="password" id="login-pass" class="auth-input-field" placeholder="Password"></div>
+      <div class="auth-input-group"><input type="email" id="login-email" class="auth-input-field" placeholder="Email Address" autocomplete="email"></div>
+      <div class="auth-input-group"><input type="password" id="login-pass" class="auth-input-field" placeholder="Password" autocomplete="current-password"></div>
       <div class="auth-checkbox-row"><input type="checkbox" checked><span>I agree to the Terms and Conditions</span></div>
       <button class="auth-black-btn" onclick="window.emailLogin()">Sign In</button>
       <div class="auth-footer-link">I'm a new user <span onclick="window.toggleAuthMode('register')">Register Now</span></div>
@@ -37,10 +37,10 @@
     <div class="auth-top-section"><div class="auth-title-large">Let's Start</div><div class="auth-subtitle">Create an account</div></div>
     <div class="auth-bottom-card">
       <div class="auth-card-title">Sign Up</div>
-      <div class="auth-input-group"><input type="text" id="reg-username" class="auth-input-field" placeholder="UserName"></div>
-      <div class="auth-input-group"><input type="email" id="reg-email" class="auth-input-field" placeholder="Email Address"></div>
-      <div class="auth-input-group"><input type="number" id="reg-phone" class="auth-input-field" placeholder="Mobile Number"></div>
-      <div class="auth-input-group"><input type="password" id="reg-pass" class="auth-input-field" placeholder="Password"></div>
+      <div class="auth-input-group"><input type="text" id="reg-username" class="auth-input-field" placeholder="UserName" autocomplete="username"></div>
+      <div class="auth-input-group"><input type="email" id="reg-email" class="auth-input-field" placeholder="Email Address" autocomplete="email"></div>
+      <div class="auth-input-group"><input type="number" id="reg-phone" class="auth-input-field" placeholder="Mobile Number" autocomplete="tel"></div>
+      <div class="auth-input-group"><input type="password" id="reg-pass" class="auth-input-field" placeholder="Password" autocomplete="new-password"></div>
       <div class="auth-input-group"><input type="text" id="reg-promo" class="auth-input-field" placeholder="Promo Code (Optional)"></div>
       <div class="auth-checkbox-row"><input type="checkbox" checked><span>I agree to the Terms and Conditions</span></div>
       <button class="auth-black-btn" onclick="window.emailRegister()">SIGN UP</button>
