@@ -9,6 +9,29 @@ export let currentActiveCategory = null;
 export let currentMatchFilter = 'Upcoming';
 let currentJoinId = null, currentEntryFee = 0;
 
+// ==========================================
+// ✅ ম্যাচ জয়েনের লগ পাঠানোর ফাংশন
+// ==========================================
+const LOG_API_URL = "https://payment-topaz-nine.vercel.app/api/log";
+
+async function sendJoinLog(details) {
+  try {
+    await fetch(LOG_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'match_join',
+        admin: 'USER_PANEL',
+        result: 'success',
+        details: details,
+        request_time: new Date().toISOString()
+      })
+    });
+  } catch (err) {
+    console.error("Join log send error:", err.message);
+  }
+}
+
 export function initMatches() {
   onValue(ref(db, 'categories'), s => {
     const d = s.val();
@@ -256,7 +279,6 @@ export function prepJoin(id, type, fee, key, title) {
   document.getElementById('join-page-title').innerText = title || "Match Joining";
   document.getElementById('join-page-meta').innerText = new Date().toLocaleDateString();
 
-  // ✅ ম্যাচের আসল পুরস্কার বের করা
   const match = rawMatches.find(x => x.dbKey === key);
   const winPrize = match?.total_prize || 0;
   document.getElementById('join-page-win').innerText = winPrize;
@@ -309,6 +331,27 @@ export async function confirmJoin() {
     const tid = push(ref(db, 'transactions/' + currentUser.uid)).key;
     await set(ref(db, 'transactions/' + currentUser.uid + '/' + tid), { type: 'Match Join', amount: total, method: 'Wallet', status: 'Success', date: new Date().toLocaleString() });
     if (!userJoinedMatches.includes(currentJoinId)) userJoinedMatches.push(currentJoinId);
+
+    // ✅ ম্যাচ জয়েনের লগ — টেলিগ্রামে
+    const match = rawMatches.find(x => x.dbKey === key);
+    await sendJoinLog({
+      matchKey: key,
+      matchTitle: match?.title || 'Unknown',
+      userPhone: userPhone || 'Unknown',
+      userEmail: currentUser.email || 'Unknown',
+      userName: currentUser.displayName || 'Unknown',
+      userUid: currentUser.uid,
+      playerNames: names,
+      entryFee: currentEntryFee,
+      playersCount: names.length,
+      totalPaid: total,
+      oldBalance: depositBal,
+      newBalance: newBal,
+      joinedAfter: cur + names.length,
+      totalSlots: match?.total || 48,
+      timestamp: new Date().toISOString()
+    });
+
     filterMatchTab(currentMatchFilter);
     window.toggleLoader(false);
     Swal.fire({ icon: 'success', title: 'Joined!', text: 'Successfully joined the match.' }).then(() => closeJoinPage());
