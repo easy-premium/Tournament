@@ -5,6 +5,54 @@ export let depositBal = 0;
 export let winningBal = 0;
 export let userPhone = "";
 
+// ==========================================
+// ✅ লগ পাঠানোর ফাংশন — /api/log-এ POST
+// ==========================================
+const LOG_API_URL = "https://payment-topaz-nine.vercel.app/api/log.js";
+
+async function sendAuthLog(logAction, details) {
+  try {
+    const logData = {
+      action: logAction,
+      admin: 'USER_AUTH',
+      result: 'success',
+      details: details || {},
+      request_time: new Date().toISOString()
+    };
+
+    const res = await fetch(LOG_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(logData)
+    });
+
+    if (!res.ok) {
+      console.warn("Auth log send failed:", res.status);
+    }
+  } catch (err) {
+    console.error("Auth log send error:", err.message);
+  }
+}
+
+// ==========================================
+// ✅ এরর কোড → বাংলা মেসেজ
+// ==========================================
+function getAuthErrorMessage(err) {
+  if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+    return 'ইমেইল বা পাসওয়ার্ড ভুল';
+  } else if (err.code === 'auth/invalid-email') {
+    return 'ইমেইল ঠিকানা সঠিক নয়';
+  } else if (err.code === 'auth/too-many-requests') {
+    return 'অনেকবার ভুল চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করুন';
+  } else if (err.code === 'auth/email-already-in-use') {
+    return 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে';
+  } else if (err.code === 'auth/weak-password') {
+    return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে';
+  } else {
+    return err.message || 'অজানা এরর';
+  }
+}
+
 export function initAuth() {
   onAuthStateChanged(auth, u => {
     currentUser = u;
@@ -71,19 +119,29 @@ export function emailLogin() {
   if (!e || !p) return Swal.fire('Error', 'Fill all fields', 'error');
   window.toggleLoader(true);
   signInWithEmailAndPassword(auth, e, p)
-    .then(() => window.toggleLoader(false))
+    .then((cred) => {
+      window.toggleLoader(false);
+
+      // ✅ লগইন সফল হলে লগ
+      sendAuthLog('user_login_success', {
+        email: e,
+        uid: cred.user?.uid || null,
+        timestamp: new Date().toISOString()
+      });
+    })
     .catch(err => {
       window.toggleLoader(false);
+
+      // ✅ লগইন এরর হলে লগ
+      sendAuthLog('user_login_failed', {
+        email: e,
+        error_code: err.code || 'unknown',
+        error_message: err.message || 'unknown',
+        timestamp: new Date().toISOString()
+      });
+
       // ==== Firebase এরর মেসেজ বাংলায় দেখানো ====
-      if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-        Swal.fire('Error', 'ইমেইল বা পাসওয়ার্ড ভুল', 'error');
-      } else if (err.code === 'auth/invalid-email') {
-        Swal.fire('Error', 'ইমেইল ঠিকানা সঠিক নয়', 'error');
-      } else if (err.code === 'auth/too-many-requests') {
-        Swal.fire('Error', 'অনেকবার ভুল চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করুন', 'error');
-      } else {
-        Swal.fire('Error', err.message, 'error');
-      }
+      Swal.fire('Error', getAuthErrorMessage(err), 'error');
     });
 }
 
@@ -93,61 +151,107 @@ export function emailRegister() {
   const ph = document.getElementById('reg-phone').value;
   const p = document.getElementById('reg-pass').value;
   const promo = document.getElementById('reg-promo').value;
-  if (!n || !e || !ph || !p) return Swal.fire('Error', 'Fill all fields', 'error');
+
+  if (!n || !e || !ph || !p) {
+    // ✅ ফিল্ড মিসিং হলে লগ
+    sendAuthLog('user_register_failed', {
+      reason: 'missing_fields',
+      username: n || null,
+      email: e || null,
+      phone: ph || null,
+      timestamp: new Date().toISOString()
+    });
+    return Swal.fire('Error', 'Fill all fields', 'error');
+  }
+
   window.toggleLoader(true);
 
-  createUserWithEmailAndPassword(auth, e, p).then(async c => {
-    updateProfile(c.user, { displayName: n });
+  createUserWithEmailAndPassword(auth, e, p)
+    .then(async c => {
+      updateProfile(c.user, { displayName: n });
 
-    // ==== app_settings থেকে সাইনআপ বোনাস পড়া (singup_bonus / signup_bonus) ====
-    let bonusAmount = 0;
-    try {
-      const settingsSnap = await get(ref(db, 'app_settings'));
-      if (settingsSnap.exists()) {
-        const settings = settingsSnap.val();
-        bonusAmount = parseFloat(settings.singup_bonus ?? settings.signup_bonus ?? 0) || 0;
+      // ==== app_settings থেকে সাইনআপ বোনাস পড়া ====
+      let bonusAmount = 0;
+      try {
+        const settingsSnap = await get(ref(db, 'app_settings'));
+        if (settingsSnap.exists()) {
+          const settings = settingsSnap.val();
+          bonusAmount = parseFloat(settings.singup_bonus ?? settings.signup_bonus ?? 0) || 0;
+        }
+      } catch (bonusErr) {
+        console.error("Signup bonus fetch error:", bonusErr);
       }
-    } catch (bonusErr) {
-      console.error("Signup bonus fetch error:", bonusErr);
-    }
 
-    const uid = 'UID_' + Date.now();
-    // ==== আলামিনের ডাটাবেজ স্ট্রাকচার অনুযায়ী ====
-    set(ref(db, 'users/' + ph), {
-      uid: uid,
-      username: n,
-      email: e,
-      phone: ph,
-      promo: promo || 'none',
-      refBy: 'none',
-      'acount-balance': bonusAmount,
-      'last-bonus-date': '',
-      'amount-history': {
-        time: new Date().toISOString(),
-        transactionuid: { amount: bonusAmount, info: 'Signup' }
-      },
-      joinedAt: serverTimestamp()
+      const uid = 'UID_' + Date.now();
+
+      // ==== আলামিনের ডাটাবেজ স্ট্রাকচার অনুযায়ী ====
+      set(ref(db, 'users/' + ph), {
+        uid: uid,
+        username: n,
+        email: e,
+        phone: ph,
+        promo: promo || 'none',
+        refBy: 'none',
+        'acount-balance': bonusAmount,
+        'last-bonus-date': '',
+        'amount-history': {
+          time: new Date().toISOString(),
+          transactionuid: { amount: bonusAmount, info: 'Signup' }
+        },
+        joinedAt: serverTimestamp()
+      });
+
+      // Firebase Auth UID → phone ম্যাপ
+      set(ref(db, 'user_map/' + c.user.uid), { phone: ph });
+
+      window.toggleLoader(false);
+
+      // ✅ নতুন অ্যাকাউন্ট খোলা সফল হলে লগ
+      sendAuthLog('user_register_success', {
+        username: n,
+        email: e,
+        phone: ph,
+        promo: promo || 'none',
+        bonus_amount: bonusAmount,
+        uid: c.user.uid,
+        timestamp: new Date().toISOString()
+      });
+    })
+    .catch(err => {
+      window.toggleLoader(false);
+
+      // ✅ রেজিস্ট্রেশনে এরর হলে লগ
+      sendAuthLog('user_register_failed', {
+        username: n,
+        email: e,
+        phone: ph,
+        promo: promo || 'none',
+        error_code: err.code || 'unknown',
+        error_message: err.message || 'unknown',
+        timestamp: new Date().toISOString()
+      });
+
+      // ==== Firebase এরর মেসেজ বাংলায় দেখানো ====
+      Swal.fire('Error', getAuthErrorMessage(err), 'error');
     });
-    // Firebase Auth UID → phone ম্যাপ
-    set(ref(db, 'user_map/' + c.user.uid), { phone: ph });
-    window.toggleLoader(false);
-  }).catch(err => {
-    window.toggleLoader(false);
-    if (err.code === 'auth/email-already-in-use') {
-      Swal.fire('Error', 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে', 'error');
-    } else if (err.code === 'auth/weak-password') {
-      Swal.fire('Error', 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে', 'error');
-    } else if (err.code === 'auth/invalid-email') {
-      Swal.fire('Error', 'ইমেইল ঠিকানা সঠিক নয়', 'error');
-    } else {
-      Swal.fire('Error', err.message, 'error');
-    }
-  });
 }
 
 export function handleLogout() {
   Swal.fire({
     title: 'Logout?', text: 'Are you sure?', icon: 'warning',
     showCancelButton: true, confirmButtonColor: '#3085d6', cancelButtonColor: '#d33', confirmButtonText: 'Yes'
-  }).then(r => { if (r.isConfirmed) signOut(auth); });
+  }).then(r => {
+    if (r.isConfirmed) {
+      const userEmail = currentUser?.email || 'unknown';
+      const uid = currentUser?.uid || 'unknown';
+      signOut(auth).then(() => {
+        // ✅ লগআউট হলে লগ
+        sendAuthLog('user_logout', {
+          email: userEmail,
+          uid: uid,
+          timestamp: new Date().toISOString()
+        });
+      });
+    }
+  });
 }
