@@ -6,9 +6,9 @@ export let winningBal = 0;
 export let userPhone = "";
 
 // ==========================================
-// ✅ লগ পাঠানোর ফাংশন — /api/log-এ POST
+// ✅ লগ পাঠানোর ফাংশন
 // ==========================================
-const LOG_API_URL = "https://payment-topaz-nine.vercel.app/api/log.js";
+const LOG_API_URL = "https://payment-topaz-nine.vercel.app/api/log";
 
 async function sendAuthLog(logAction, details) {
   try {
@@ -19,16 +19,12 @@ async function sendAuthLog(logAction, details) {
       details: details || {},
       request_time: new Date().toISOString()
     };
-
     const res = await fetch(LOG_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(logData)
     });
-
-    if (!res.ok) {
-      console.warn("Auth log send failed:", res.status);
-    }
+    if (!res.ok) console.warn("Auth log send failed:", res.status);
   } catch (err) {
     console.error("Auth log send error:", err.message);
   }
@@ -53,11 +49,46 @@ function getAuthErrorMessage(err) {
   }
 }
 
+// ==========================================
+// ✅ গেস্ট মোড: লগইন পেজ দেখানো
+// ==========================================
+export function showLoginPage() {
+  document.getElementById('main-content').style.display = 'none';
+  document.querySelector('.tab-bar').classList.add('hidden');
+  document.getElementById('auth-view').classList.add('active');
+  window.toggleAuthMode('login');
+}
+
+// ==========================================
+// ✅ গেস্ট মোড: লগইন ছাড়া ইউজার চেক
+// ==========================================
+export function isGuest() {
+  return !currentUser;
+}
+
+// ==========================================
+// ✅ লগইন বাধ্যতামূলক — গেস্ট হলে লগইন পেজে পাঠাবে
+// ==========================================
+export function requireLogin(msg) {
+  if (currentUser) return false; // লগইন আছে → পাস
+  if (msg) {
+    Swal.fire({
+      icon: 'info',
+      title: 'লগইন প্রয়োজন',
+      text: msg,
+      confirmButtonText: 'ঠিক আছে'
+    });
+  }
+  showLoginPage();
+  return true; // গেস্ট ছিল → লগইন পেজ দেখানো হয়েছে
+}
+
 export function initAuth() {
   onAuthStateChanged(auth, u => {
     currentUser = u;
 
     if (u) {
+      // ✅ লগইন করা ইউজার — সব ডাটা লোড
       document.getElementById('profile-name').innerText = u.displayName || 'User';
       document.getElementById('profile-email').innerText = u.email;
       document.getElementById('ep-name-display').innerText = u.displayName || 'User';
@@ -66,14 +97,12 @@ export function initAuth() {
       document.getElementById('ep-email').value = u.email;
       document.getElementById('refer-code-display').innerText = u.uid.substring(0,6).toUpperCase();
 
-      // ==== user_map থেকে ফোন নম্বর বের করি ====
       onValue(ref(db, 'user_map/' + u.uid), s => {
         const map = s.val();
         if (!map || !map.phone) return;
         userPhone = map.phone;
         document.getElementById('ep-phone').value = userPhone;
 
-        // ==== আলামিনের স্ট্রাকচার অনুযায়ী users/<phone> থেকে পড়ি ====
         onValue(ref(db, 'users/' + userPhone), s2 => {
           const d = s2.val();
           if (d) {
@@ -89,16 +118,16 @@ export function initAuth() {
       });
     }
 
-    if (currentUser) {
-      document.getElementById('auth-view').classList.remove('active');
-      document.getElementById('main-content').style.display = 'block';
-      document.querySelector('.tab-bar').classList.remove('hidden');
-      window.showTab('home');
-    } else {
-      document.getElementById('main-content').style.display = 'none';
-      document.querySelector('.tab-bar').classList.add('hidden');
-      document.getElementById('auth-view').classList.add('active');
-      window.toggleAuthMode('login');
+    // ✅ গেস্ট বা লগইন — দুটোতেই main-content দেখাবে (গেস্ট মোড)
+    document.getElementById('auth-view').classList.remove('active');
+    document.getElementById('main-content').style.display = 'block';
+    document.querySelector('.tab-bar').classList.remove('hidden');
+    window.showTab('home');
+
+    // গেস্ট হলে profile ট্যাবে "Guest User" দেখাবে (আগেই HTML-এ আছে)
+    if (!u) {
+      document.getElementById('profile-name').innerText = 'Guest User';
+      document.getElementById('profile-email').innerText = 'Please login to continue';
     }
   });
 }
@@ -121,8 +150,6 @@ export function emailLogin() {
   signInWithEmailAndPassword(auth, e, p)
     .then((cred) => {
       window.toggleLoader(false);
-
-      // ✅ লগইন সফল হলে লগ
       sendAuthLog('user_login_success', {
         email: e,
         uid: cred.user?.uid || null,
@@ -131,16 +158,12 @@ export function emailLogin() {
     })
     .catch(err => {
       window.toggleLoader(false);
-
-      // ✅ লগইন এরর হলে লগ
       sendAuthLog('user_login_failed', {
         email: e,
         error_code: err.code || 'unknown',
         error_message: err.message || 'unknown',
         timestamp: new Date().toISOString()
       });
-
-      // ==== Firebase এরর মেসেজ বাংলায় দেখানো ====
       Swal.fire('Error', getAuthErrorMessage(err), 'error');
     });
 }
@@ -153,7 +176,6 @@ export function emailRegister() {
   const promo = document.getElementById('reg-promo').value;
 
   if (!n || !e || !ph || !p) {
-    // ✅ ফিল্ড মিসিং হলে লগ
     sendAuthLog('user_register_failed', {
       reason: 'missing_fields',
       username: n || null,
@@ -170,7 +192,6 @@ export function emailRegister() {
     .then(async c => {
       updateProfile(c.user, { displayName: n });
 
-      // ==== app_settings থেকে সাইনআপ বোনাস পড়া ====
       let bonusAmount = 0;
       try {
         const settingsSnap = await get(ref(db, 'app_settings'));
@@ -184,7 +205,6 @@ export function emailRegister() {
 
       const uid = 'UID_' + Date.now();
 
-      // ==== আলামিনের ডাটাবেজ স্ট্রাকচার অনুযায়ী ====
       set(ref(db, 'users/' + ph), {
         uid: uid,
         username: n,
@@ -201,12 +221,10 @@ export function emailRegister() {
         joinedAt: serverTimestamp()
       });
 
-      // Firebase Auth UID → phone ম্যাপ
       set(ref(db, 'user_map/' + c.user.uid), { phone: ph });
 
       window.toggleLoader(false);
 
-      // ✅ নতুন অ্যাকাউন্ট খোলা সফল হলে লগ
       sendAuthLog('user_register_success', {
         username: n,
         email: e,
@@ -219,8 +237,6 @@ export function emailRegister() {
     })
     .catch(err => {
       window.toggleLoader(false);
-
-      // ✅ রেজিস্ট্রেশনে এরর হলে লগ
       sendAuthLog('user_register_failed', {
         username: n,
         email: e,
@@ -230,8 +246,6 @@ export function emailRegister() {
         error_message: err.message || 'unknown',
         timestamp: new Date().toISOString()
       });
-
-      // ==== Firebase এরর মেসেজ বাংলায় দেখানো ====
       Swal.fire('Error', getAuthErrorMessage(err), 'error');
     });
 }
@@ -245,7 +259,6 @@ export function handleLogout() {
       const userEmail = currentUser?.email || 'unknown';
       const uid = currentUser?.uid || 'unknown';
       signOut(auth).then(() => {
-        // ✅ লগআউট হলে লগ
         sendAuthLog('user_logout', {
           email: userEmail,
           uid: uid,
