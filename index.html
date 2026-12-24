@@ -22,10 +22,8 @@
 input,textarea,select{user-select:text}
 body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height:100vh}
 
-/* ✅ SweetAlert সবকিছুর উপরে (auth-view z-index 5000 এর উপরেও) */
 .swal2-container { z-index: 99999 !important; }
 
-/* ==== PC FIX ==== */
 @media (min-width: 768px) {
   html { background: #e2e8f0; }
   body {
@@ -46,7 +44,6 @@ body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height
   .hero-banner, .slider-container, .slider-wrapper, .slide { max-width: 100%; }
 }
 
-/* ==== AUTH ==== */
 #auth-view{position:fixed;inset:0;background:#101010;z-index:5000;display:none;flex-direction:column;overflow-y:auto}
 #auth-view.active{display:flex}
 .auth-top-section{height:35vh;background:#101010;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;padding:20px;text-align:center}
@@ -63,7 +60,6 @@ body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height
 .auth-footer-link{text-align:center;font-size:13px;color:#888;margin-top:10px}
 .auth-footer-link span{color:#0091EA;font-weight:700;cursor:pointer}
 
-/* ==== GLOBAL LOADER ==== */
 #global-loader{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:none;justify-content:center;align-items:center}
 #global-loader.active{display:flex}
 .spinner{width:50px;height:50px;border:5px solid rgba(255,255,255,.3);border-top:5px solid #fff;border-radius:50%;animation:spin 1s linear infinite}
@@ -81,7 +77,6 @@ body.sub-page{padding-bottom:0}
 
 .home-content-wrapper{padding:15px}
 
-/* ==== BANNER ==== */
 .hero-banner{overflow:hidden;background:#f1f5f9;position:relative;width:100%;padding:0;margin:0}
 .slider-container{width:100%;position:relative;overflow:hidden;background:#f1f5f9;padding:0;margin:0;min-height:180px}
 .slider-wrapper{display:block;width:100%;min-height:180px;padding:0;margin:0;background:#f1f5f9}
@@ -286,7 +281,6 @@ body.sub-page{padding-bottom:0}
 .fab-telegram{position:fixed;bottom:80px;right:20px;width:50px;height:50px;border-radius:50%;z-index:999;cursor:pointer;background:var(--primary-light);padding:5px}
 .fab-telegram img{width:100%;height:100%}
 
-/* ==== PRIVACY POLICY স্টাইল ==== */
 .pp-content{padding:20px;background:#fff;min-height:calc(100vh - 55px)}
 .pp-content h3{font-size:16px;font-weight:800;color:#333;margin:18px 0 8px}
 .pp-content p{font-size:14px;color:#555;line-height:1.6;margin-bottom:10px}
@@ -305,7 +299,8 @@ body.sub-page{padding-bottom:0}
 </a>
 
 <!-- ===== AUTH ===== -->
-<div id="auth-view" class="active">
+<!-- ✅ গেস্ট মোড: ডিফল্টে auth-view লুকানো (active নেই) -->
+<div id="auth-view">
   <div id="login-container" style="width:100%;height:100%;display:flex;flex-direction:column;">
     <div class="auth-top-section"><div class="auth-title-large">Welcome Back</div><div class="auth-subtitle">Sign in to your account</div></div>
     <div class="auth-bottom-card">
@@ -334,7 +329,8 @@ body.sub-page{padding-bottom:0}
 </div>
 
 <!-- ===== MAIN ===== -->
-<main id="main-content" style="display:none;">
+<!-- ✅ গেস্ট মোড: ডিফল্টে main-content দৃশ্যমান -->
+<main id="main-content" style="display:block;">
 
 <section id="tab-shop-view" class="app-section">
   <div class="shop-image-container" onclick="window.openShopLink()"><img src="https://i.supaimg.com/2fd5424a-9f20-4ccb-ac8d-d5e07a42aafa.png" alt="Shop"></div>
@@ -381,7 +377,7 @@ body.sub-page{padding-bottom:0}
       <div class="menu-item" onclick="window.navigateSub('refer')"><img src="https://img.icons8.com/?size=100&id=mvX5rQmbiHy1&format=png&color=000000"><span>Refer & Earn</span><i class="fas fa-chevron-right chev"></i></div>
       <div class="menu-item" onclick="window.navigateSub('notifications')"><img src="https://img.icons8.com/?size=100&id=ds3fC4MMLVI6&format=png&color=000000"><span>Notification</span><i class="fas fa-chevron-right chev"></i></div>
       <div class="menu-item" onclick="window.navigateSub('developer')"><img src="https://img.icons8.com/?size=100&id=Aiy01hWHN0hk&format=png&color=000000"><span>Telegram Group</span><i class="fas fa-chevron-right chev"></i></div>
-      <div class="menu-item" onclick="window.navigateSub('PrivacyPolicy')"><img src="https://i.postimg.cc/d3Y9khxh/20261224-172046.jpg&color=000000"><span>Privacy Policy</span><i class="fas fa-chevron-right chev"></i></div>
+      <div class="menu-item" onclick="window.navigateSub('PrivacyPolicy')"><img src="https://i.postimg.cc/d3Y9khxh/20261224-172046.jpg"><span>Privacy Policy</span><i class="fas fa-chevron-right chev"></i></div>
       <div class="menu-item" onclick="window.handleLogout()"><i class="fas fa-sign-out-alt" style="color:var(--danger);width:20px;"></i><span style="color:var(--danger);">Logout</span></div>
     </div>
     <div style="text-align:center;margin-top:20px;color:#ccc;font-size:12px;">App Version 1.0.0</div>
@@ -611,7 +607,7 @@ body.sub-page{padding-bottom:0}
 
 </main>
 
-<div class="tab-bar hidden">
+<div class="tab-bar">
   <div class="tab-item" onclick="window.showTab('shop')" id="nav-shop"><div class="tab-icon-box"><img src="https://img.icons8.com/?size=100&id=x5pyLTwajYMT&format=png&color=000000"></div><span>Shop</span></div>
   <div class="tab-item active" onclick="window.showTab('home')" id="nav-home"><div class="tab-icon-box"><img src="https://img.icons8.com/?size=100&id=cdTzm4ndoVu4&format=png&color=000000"></div><span>Play</span></div>
   <div class="tab-item" onclick="window.showTab('mymatches')" id="nav-mymatches"><div class="tab-icon-box"><img src="https://img.icons8.com/?size=100&id=qbPAZjbNRPIS&format=png&color=000000"></div><span>Matches</span></div>
@@ -658,8 +654,7 @@ body.sub-page{padding-bottom:0}
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Firebase + নিজের JS -->
-<script type="module" src="https://easy-premium.github.io/Tournament/js/app.js?v=4"></script>
+<script type="module" src="https://easy-premium.github.io/Tournament/js/app.js?v=5"></script>
 
 </body>
 </html>
