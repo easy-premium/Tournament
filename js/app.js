@@ -162,14 +162,17 @@ function initSettings() {
   });
 }
 
+// ✅ টাইমার — টাইম শেষ হলে সম্পূর্ণ hide (আর "Match Started" দেখাবে না)
 function startTimers() {
   setInterval(() => {
     document.querySelectorAll('.match-countdown').forEach(e => {
       const t = parseInt(e.dataset.time);
       if (isNaN(t)) { e.innerText = "Time TBA"; return; }
       const diff = t - new Date().getTime();
-      if (diff < 0) e.innerText = "Match Started";
-      else {
+      if (diff < 0) {
+        // ✅ টাইমার শেষ — সম্পূর্ণ hide
+        e.style.display = 'none';
+      } else {
         const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
         const s = Math.floor((diff % (1000 * 60)) / 1000);
