@@ -1,5 +1,5 @@
 import { db, ref, onValue } from "./firebase-config.js";
-import { initAuth, toggleAuthMode, emailLogin, emailRegister, handleLogout, userPhone } from "./auth.js";
+import { initAuth, toggleAuthMode, emailLogin, emailRegister, handleLogout, userPhone, requireLogin, showLoginPage } from "./auth.js";
 import {
   initMatches, openCategory, filterMatchTab, loadMyMatches, loadResults,
   openMatchDetails, openResultDetails, openPrizePool, checkRoom,
@@ -10,7 +10,6 @@ import {
   loadHistory, loadNotifs, saveProfile, openPaymentGate
 } from "./wallet.js";
 
-// ===== GLOBAL HELPERS =====
 let supportLink = "";
 let shopLink = "";
 
@@ -20,6 +19,12 @@ function toggleLoader(show) {
 }
 
 function showTab(t) {
+  // ✅ প্রোটেক্টেড ট্যাব — গেস্ট হলে লগইন পেজে পাঠাও
+  const protectedTabs = ['mymatches', 'profile'];
+  if (protectedTabs.includes(t)) {
+    if (requireLogin('এই সেকশন ব্যবহার করতে লগইন করুন')) return;
+  }
+
   toggleLoader(true);
   document.querySelectorAll('.tab-item').forEach(e => e.classList.remove('active'));
   const nav = document.getElementById(`nav-${t}`);
@@ -39,19 +44,28 @@ function showTab(t) {
 }
 
 function navigateSub(t) {
-  // ==== Add Money ক্লিক করলে সরাসরি পেমেন্ট গেটে যাবে ====
   if (t === 'add-money') {
+    if (requireLogin('টাকা যোগ করতে লগইন করুন')) return;
     openPaymentGate();
     return;
   }
 
-  // ==== Transaction History ক্লিক করলে সরাসরি TransactionHistory পেজে রিডাইরেক্ট ====
   if (t === 'history') {
+    if (requireLogin('লেনদেন দেখতে লগইন করুন')) return;
     const baseUrl = "https://easy-premium.github.io/Tournament/TransactionHistory/index.html";
     const phone = userPhone || "";
     const finalUrl = phone ? `${baseUrl}?user=${encodeURIComponent(phone)}` : baseUrl;
     window.location.href = finalUrl;
     return;
+  }
+
+  // ✅ গেস্টদের জন্য অনুমোদিত সেকশন
+  const guestAllowed = ['developer', 'PrivacyPolicy'];
+
+  // ✅ প্রোটেক্টেড সেকশন
+  const protectedSubs = ['wallet', 'withdraw', 'notifications', 'refer', 'edit-profile'];
+  if (protectedSubs.includes(t)) {
+    if (requireLogin('এই সেকশন ব্যবহার করতে লগইন করুন')) return;
   }
 
   toggleLoader(true);
@@ -67,7 +81,7 @@ function navigateSub(t) {
       refer: 'refer-view',
       'edit-profile': 'edit-profile-view',
       developer: 'developer-view',
-      PrivacyPolicy: 'PrivacyPolicy-view'   // ✅ নতুন যোগ
+      PrivacyPolicy: 'PrivacyPolicy-view'
     };
     const targetId = map[t];
     if (targetId) document.getElementById(targetId).classList.add('active');
@@ -83,7 +97,6 @@ function copyToClipboard(id) {
 
 function openShopLink() { if (shopLink) window.open(shopLink, '_blank'); }
 
-// ===== App settings + Banner =====
 function initSettings() {
   onValue(ref(db, 'app_settings'), s => {
     const d = s.val();
@@ -94,7 +107,6 @@ function initSettings() {
     const noticeEl = document.getElementById('dynamic-notice');
     if (noticeEl && d.notice) noticeEl.innerText = d.notice;
 
-    // ✅ element না থাকলে যেন এরর না হয়
     const bkashEl = document.getElementById('bkash-num-display');
     if (bkashEl && d.bkash_number) bkashEl.innerText = d.bkash_number;
 
@@ -116,7 +128,6 @@ function initSettings() {
       }, 800);
     }
 
-    // ==== ব্যানার: শুধু একটি ব্যানার (banner1) ====
     if (d.banners) {
       const w = document.getElementById('banner-slider-wrapper');
       if (w) {
@@ -168,17 +179,16 @@ function startTimers() {
   }, 1000);
 }
 
-// ===== সব ফাংশন window-এ এক্সপোর্ট =====
 Object.assign(window, {
   toggleLoader, showTab, navigateSub, copyToClipboard, openShopLink,
   toggleAuthMode, emailLogin, emailRegister, handleLogout,
   openCategory, filterMatchTab, openMatchDetails, openResultDetails,
   openPrizePool, checkRoom, prepJoin, closeJoinPage, confirmJoin,
   switchPayTab, triggerVerify, selectWithdrawMethod, submitWithdraw, saveProfile,
-  openPaymentGate
+  openPaymentGate,
+  showLoginPage
 });
 
-// ===== START =====
 initAuth();
 initMatches();
 initSettings();
