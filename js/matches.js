@@ -1,5 +1,5 @@
 import { db, ref, set, onValue, push, update, get, serverTimestamp } from "./firebase-config.js";
-import { currentUser, depositBal, winningBal, userPhone } from "./auth.js";
+import { currentUser, depositBal, winningBal, userPhone, requireLogin } from "./auth.js";
 
 export let rawMatches = [];
 export let activeCategories = {};
@@ -130,6 +130,7 @@ function createMatchCardHTML(m, type) {
   const perc = Math.min((joined / total) * 100, 100);
   const isJoined = userJoinedMatches.includes(m.dbKey);
   const catImg = activeCategories[m.categoryId] ? activeCategories[m.categoryId].img : '';
+  const isFinished = m.status === 'Finished';
 
   let btnJoinHTML = '';
   if (type === 'play') {
@@ -158,7 +159,7 @@ function createMatchCardHTML(m, type) {
       <div class="mc-stat-box"><div class="mc-stat-label">MAP</div><div class="mc-stat-value">${m.map}</div></div>
       <div class="mc-stat-box"><div class="mc-stat-label">VERSION</div><div class="mc-stat-value">MOBILE</div></div>
     </div>
-    ${type !== 'result' ? `
+    ${type !== 'result' && !isFinished ? `
     <div class="mc-join-row">
       <div class="mc-progress-wrapper">
         <div class="mc-prog-bar"><div class="mc-prog-fill" style="width:${perc}%"></div></div>
@@ -170,7 +171,7 @@ function createMatchCardHTML(m, type) {
       <div class="btn-details" onclick="event.stopPropagation(); window.checkRoom('${m.dbKey}')"><i class="fas fa-key"></i> Room Details</div>
       ${type !== 'result' ? `<div class="btn-details" onclick="event.stopPropagation(); window.openPrizePool('${m.dbKey}')"><i class="fas fa-trophy"></i> Prize Details</div>` : ''}
     </div>
-    ${type !== 'result' ? `<div class="mc-footer-timer match-countdown" data-time="${m.timestamp}"><i class="far fa-clock"></i> STARTS IN - Loading...</div>` : ''}
+    ${type !== 'result' && !isFinished ? `<div class="mc-footer-timer match-countdown" data-time="${m.timestamp}"><i class="far fa-clock"></i> STARTS IN - Loading...</div>` : ''}
   </div>`;
 }
 
@@ -254,7 +255,10 @@ export function openPrizePool(key) {
 }
 
 export function checkRoom(key) {
-  if (!currentUser) return;
+  if (!currentUser) {
+    requireLogin('রুম ডিটেইলস দেখতে লগইন করুন');
+    return;
+  }
   const m = rawMatches.find(x => x.dbKey === key);
   if (!m) return;
   const isJoined = userJoinedMatches.includes(key);
@@ -273,7 +277,9 @@ export function checkRoom(key) {
 }
 
 export function prepJoin(id, type, fee, key, title) {
-  if (!currentUser) return;
+  // ✅ গেস্ট চেক — লগইন না থাকলে লগইন পেজে রিডাইরেক্ট
+  if (requireLogin('ম্যাচে জয়েন করতে লগইন করুন')) return;
+
   if (userJoinedMatches.includes(id)) { Swal.fire({ icon: 'warning', title: 'Already Joined', text: 'You have already joined!' }); return; }
   currentJoinId = id; currentEntryFee = fee;
   document.getElementById('join-page-title').innerText = title || "Match Joining";
@@ -290,7 +296,13 @@ export function prepJoin(id, type, fee, key, title) {
   if (type && type.toLowerCase().includes('squad')) slots = 4;
   const ic = document.getElementById('join-inputs-container');
   ic.innerHTML = "";
-  for (let i = 1; i <= slots; i++) ic.innerHTML += `<input type="text" class="join-input p-name" placeholder="Player ${i} Name (Game ID)">`;
+  // ✅ প্রতিটি প্লেয়ারের জন্য IGN + UID দুটোই ইনপুট
+  for (let i = 1; i <= slots; i++) {
+    ic.innerHTML += `
+      <input type="text" class="join-input p-name" placeholder="Player ${i} IGN (Game Name)" style="margin-bottom:6px;">
+      <input type="text" class="join-input p-uid" placeholder="Player ${i} UID (Game UID)" style="margin-bottom:14px;">
+    `;
+  }
   document.querySelector('.join-btn-full').dataset.key = key;
   document.querySelectorAll('.app-section').forEach(e => e.classList.remove('active'));
   document.body.classList.add('sub-page');
@@ -305,35 +317,86 @@ export function closeJoinPage() {
 }
 
 export async function confirmJoin() {
-  if (!currentUser) return Swal.fire('Error', 'Please login first', 'error');
+  if (requireLogin('ম্যাচে জয়েন করতে লগইন করুন')) return;
   if (userJoinedMatches.includes(currentJoinId)) return Swal.fire({ icon: 'warning', title: 'Already Joined', text: 'You have already joined!' });
   if (allParticipants[currentJoinId]) {
     const ex = Object.values(allParticipants[currentJoinId]).find(p => p.joinedBy === currentUser.uid);
     if (ex) return Swal.fire({ icon: 'warning', title: 'Already Joined', text: 'You are already in this match!' });
   }
-  const inps = document.querySelectorAll('.p-name');
-  let names = [];
-  inps.forEach(i => { if (i.value) names.push(i.value); });
-  if (names.length !== inps.length) return Swal.fire('Error', 'Fill all names', 'error');
-  const total = currentEntryFee * names.length;
+
+  // ✅ IGN + UID দুটোই সংগ্রহ
+  const ignInputs = document.querySelectorAll('.p-name');
+  const uidInputs = document.querySelectorAll('.p-uid');
+  const igns = [];
+  const uids = [];
+  ignInputs.forEach(i => { if (i.value.trim()) igns.push(i.value.trim()); });
+  uidInputs.forEach(i => { if (i.value.trim()) uids.push(i.value.trim()); });
+
+  if (igns.length !== ignInputs.length || uids.length !== uidInputs.length) {
+    return Swal.fire('Error', 'সব প্লেয়ারের IGN ও UID পূরণ করুন', 'error');
+  }
+
+  const total = currentEntryFee * igns.length;
   if (depositBal < total) return Swal.fire('Error', 'Insufficient Balance', 'error');
   const key = document.querySelector('.join-btn-full').dataset.key;
   const newBal = depositBal - total;
+  const currentTime = new Date().toISOString();
 
   window.toggleLoader(true);
   try {
+    // ✅ ১. ইউজারের ব্যালেন্স আপডেট
     await update(ref(db, 'users/' + userPhone), { 'acount-balance': newBal });
-    for (let n of names) await push(ref(db, 'match_participants/' + currentJoinId), { ign: n, joinedBy: currentUser.uid, kills: 0, win: 0 });
+
+    // ✅ ২. প্রতিটি প্লেয়ারের জন্য match_participants-এ IGN + UID সেভ
+    for (let i = 0; i < igns.length; i++) {
+      await push(ref(db, 'match_participants/' + currentJoinId), {
+        ign: igns[i],
+        uid: uids[i],
+        joinedBy: currentUser.uid,
+        kills: 0,
+        win: 0,
+        joinedAt: currentTime
+      });
+    }
+
+    // ✅ ৩. ম্যাচের joined কাউন্ট আপডেট
     const mRef = ref(db, 'matches/' + key);
     const snap = await get(mRef);
     const cur = (snap.val() && snap.val().joined) ? snap.val().joined : 0;
-    await update(mRef, { joined: cur + names.length });
+    await update(mRef, { joined: cur + igns.length });
+
+    // ✅ ৪. transactions/{uid}-তে সেভ (পুরনো স্ট্রাকচার)
     const tid = push(ref(db, 'transactions/' + currentUser.uid)).key;
-    await set(ref(db, 'transactions/' + currentUser.uid + '/' + tid), { type: 'Match Join', amount: total, method: 'Wallet', status: 'Success', date: new Date().toLocaleString() });
+    await set(ref(db, 'transactions/' + currentUser.uid + '/' + tid), {
+      type: 'Match Join',
+      amount: total,
+      method: 'Wallet',
+      status: 'Success',
+      date: new Date().toLocaleString()
+    });
+
+    // ✅ ৫. users/{phone}/amount-history-তে সেভ (Transaction History পেজের জন্য)
+    const match = rawMatches.find(x => x.dbKey === key);
+    const histId = 'join_' + currentJoinId + '_' + Date.now();
+    await update(ref(db, 'users/' + userPhone + '/amount-history'), {
+      [histId]: {
+        amount: total,
+        time: currentTime,
+        type: 'purchase',
+        info: `Match Join - ${match?.title || 'Unknown'}`,
+        match_key: currentJoinId,
+        match_title: match?.title || 'Unknown',
+        entry_fee: currentEntryFee,
+        players_count: igns.length,
+        igns: igns.join(', '),
+        uids: uids.join(', '),
+        moderator: 'ALAMIN'
+      }
+    });
+
     if (!userJoinedMatches.includes(currentJoinId)) userJoinedMatches.push(currentJoinId);
 
-    // ✅ ম্যাচ জয়েনের লগ — টেলিগ্রামে
-    const match = rawMatches.find(x => x.dbKey === key);
+    // ✅ ৬. টেলিগ্রামে লগ
     await sendJoinLog({
       matchKey: key,
       matchTitle: match?.title || 'Unknown',
@@ -341,15 +404,16 @@ export async function confirmJoin() {
       userEmail: currentUser.email || 'Unknown',
       userName: currentUser.displayName || 'Unknown',
       userUid: currentUser.uid,
-      playerNames: names,
+      playerIGNs: igns,
+      playerUIDs: uids,
       entryFee: currentEntryFee,
-      playersCount: names.length,
+      playersCount: igns.length,
       totalPaid: total,
       oldBalance: depositBal,
       newBalance: newBal,
-      joinedAfter: cur + names.length,
+      joinedAfter: cur + igns.length,
       totalSlots: match?.total || 48,
-      timestamp: new Date().toISOString()
+      timestamp: currentTime
     });
 
     filterMatchTab(currentMatchFilter);
