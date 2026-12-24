@@ -22,6 +22,9 @@
 input,textarea,select{user-select:text}
 body{background:var(--bg-color);padding-bottom:90px;overflow-x:hidden;min-height:100vh}
 
+/* ✅ SweetAlert সবকিছুর উপরে (auth-view z-index 5000 এর উপরেও) */
+.swal2-container { z-index: 99999 !important; }
+
 /* ==== PC FIX ==== */
 @media (min-width: 768px) {
   html { background: #e2e8f0; }
