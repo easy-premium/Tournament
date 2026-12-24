@@ -66,7 +66,8 @@ function navigateSub(t) {
       notifications: 'notifications-view',
       refer: 'refer-view',
       'edit-profile': 'edit-profile-view',
-      developer: 'developer-view'
+      developer: 'developer-view',
+      PrivacyPolicy: 'PrivacyPolicy-view'   // ✅ নতুন যোগ
     };
     const targetId = map[t];
     if (targetId) document.getElementById(targetId).classList.add('active');
@@ -93,7 +94,7 @@ function initSettings() {
     const noticeEl = document.getElementById('dynamic-notice');
     if (noticeEl && d.notice) noticeEl.innerText = d.notice;
 
-    // ✅ element না থাকলে যেন এরর না হয় (এটাই মূল ফিক্স)
+    // ✅ element না থাকলে যেন এরর না হয়
     const bkashEl = document.getElementById('bkash-num-display');
     if (bkashEl && d.bkash_number) bkashEl.innerText = d.bkash_number;
 
@@ -115,7 +116,7 @@ function initSettings() {
       }, 800);
     }
 
-    // ==== ব্যানার: শুধু একটি ব্যানার (banner1) — উন্নত ও নিরাপদ ====
+    // ==== ব্যানার: শুধু একটি ব্যানার (banner1) ====
     if (d.banners) {
       const w = document.getElementById('banner-slider-wrapper');
       if (w) {
