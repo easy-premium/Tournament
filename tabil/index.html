@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GB TUR ESPORTS - Result Table Generator</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --primary:#3F51B5; --primary-light:#E8EAF6;
+  --secondary:#ff9800; --success:#43A047; --danger:#D32F2F;
+  --bg-color:#f5f6fa; --text-dark:#1d1b20; --white:#fff;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Lato','Hind Siliguri',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg-color);padding-bottom:40px;overflow-x:hidden;min-height:100vh}
+
+@media (min-width: 768px) {
+  html { background: #e2e8f0; }
+  body {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: #fff;
+    box-shadow: 0 0 40px rgba(0,0,0,0.2);
+    position: relative;
+    overflow-x: hidden;
+  }
+}
+
+/* ===== আপনার আগের ডিজাইন হুবহু ===== */
+.back-nav{padding:15px;color:#000;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #eee;font-size:16px;width:100%;position:sticky;top:0;z-index:100}
+.back-nav.dark-mode{background:#000;color:#fff}
+.hidden{display:none!important}
+
+#result-details-view{background:#f5f5f5;min-height:100vh}
+.rd-card{background:#fff;margin:15px;border-radius:5px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.rd-title-box{padding:15px;text-align:center;border-bottom:1px solid #eee}
+.rd-main-title{font-weight:800;font-size:16px;margin-bottom:5px;text-transform:uppercase}
+.rd-sub-title{font-size:12px;color:#666}
+.rd-stats-row{display:flex;justify-content:space-around;padding:15px 0;text-align:center}
+.rd-stat-item div:first-child{font-size:11px;color:#888;font-weight:700;margin-bottom:5px}
+.rd-stat-item div:last-child{font-size:14px;font-weight:900;color:#000}
+.rd-header-blue{background:#3F51B5;color:#fff;text-align:center;font-weight:800;font-size:14px;padding:8px;text-transform:uppercase}
+.rd-table-head{display:flex;background:#000;color:#fff;padding:8px 10px;font-size:12px;font-weight:700}
+.rd-row{display:flex;padding:10px;background:#fff;border-bottom:1px solid #eee;font-size:13px;align-items:center}
+.col-hash{width:10%;text-align:center}
+.col-name{width:50%;font-weight:600}
+.col-kill{width:20%;text-align:center}
+.col-win{width:20%;text-align:right}
+
+/* ===== এডিটর সেকশন (নতুন, কিন্তু ডিজাইন-নিরপেক্ষ) ===== */
+.gen-editor{background:#fff;margin:15px;border-radius:10px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.08);border:1px solid #eee}
+.gen-editor h3{font-size:16px;font-weight:900;color:#333;margin-bottom:15px;display:flex;align-items:center;gap:8px}
+.gen-field{margin-bottom:12px}
+.gen-field label{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:5px}
+.gen-field input,.gen-field textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;outline:none}
+.gen-field input:focus,.gen-field textarea:focus{border-color:#3F51B5}
+.gen-row{display:flex;gap:10px;margin-bottom:10px;align-items:center}
+.gen-row input{flex:1;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:13px;outline:none}
+.gen-row input:focus{border-color:#3F51B5}
+.gen-remove{background:#D32F2F;color:#fff;border:none;width:38px;height:38px;border-radius:6px;cursor:pointer;font-size:14px;flex-shrink:0}
+.gen-add-btn{background:#E8EAF6;color:#3F51B5;border:1px dashed #3F51B5;padding:10px;width:100%;border-radius:6px;font-weight:800;cursor:pointer;font-size:13px;margin-bottom:15px}
+.gen-generate-btn{background:#3F51B5;color:#fff;border:none;padding:15px;width:100%;border-radius:8px;font-weight:900;font-size:16px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px}
+.gen-generate-btn:hover{background:#303F9F}
+.gen-preview-label{font-size:12px;color:#888;font-weight:700;margin:15px 0 5px;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<!-- ===== আপনার আগের back-nav হুবহু ===== -->
+<div class="back-nav dark-mode" onclick="history.back()"><i class="fas fa-arrow-left"></i> Results</div>
+
+<!-- ===== এডিটর: এখানে কাস্টমভাবে ডেটা দিয়ে টেবিল জেনারেট করবেন ===== -->
+<div class="gen-editor">
+  <h3><i class="fas fa-pen-to-square"></i> Result Table Customize</h3>
+
+  <div class="gen-field">
+    <label>Match Title</label>
+    <input type="text" id="gen-title" value="FREE MATCH | Mobile | Regular" placeholder="Match Title">
+  </div>
+
+  <div class="gen-field">
+    <label>Organized On (Date/Time)</label>
+    <input type="text" id="gen-date" value="24 Dec 2026, 10:00 PM" placeholder="Organized On">
+  </div>
+
+  <div class="gen-row">
+    <div class="gen-field" style="flex:1;margin-bottom:0">
+      <label>Win Prize (৳)</label>
+      <input type="number" id="gen-prize" value="500" placeholder="Win Prize">
+    </div>
+    <div class="gen-field" style="flex:1;margin-bottom:0">
+      <label>Per Kill (৳)</label>
+      <input type="number" id="gen-perkill" value="10" placeholder="Per Kill">
+    </div>
+    <div class="gen-field" style="flex:1;margin-bottom:0">
+      <label>Entry Fee (৳)</label>
+      <input type="number" id="gen-entry" value="20" placeholder="Entry Fee">
+    </div>
+  </div>
+
+  <div class="gen-field" style="margin-top:15px">
+    <label>Participants (Name — Kills — Winning)</label>
+  </div>
+  <div id="gen-participants"></div>
+  <button class="gen-add-btn" onclick="window.addParticipantRow()"><i class="fas fa-plus"></i> Add Player</button>
+
+  <button class="gen-generate-btn" onclick="window.generateResultTable()"><i class="fas fa-bolt"></i> Generate Table</button>
+</div>
+
+<!-- ===== আপনার আগের result-details-view হুবহু ===== -->
+<section id="result-details-view">
+  <div id="rd-container">
+    <!-- জেনারেট করা টেবিল এখানে বসবে -->
+  </div>
+</section>
+
+<script>
+// ===== প্লেয়ার রো ডাইনামিক =====
+let participantRows = [
+  { name: 'Player 1', kills: 5, win: 300 },
+  { name: 'Player 2', kills: 3, win: 150 },
+  { name: 'Player 3', kills: 2, win: 50 }
+];
+
+function renderParticipantRows() {
+  const box = document.getElementById('gen-participants');
+  box.innerHTML = '';
+  participantRows.forEach((p, i) => {
+    box.innerHTML += `
+      <div class="gen-row">
+        <input type="text" class="gp-name" placeholder="Player Name" value="${escapeAttr(p.name)}">
+        <input type="number" class="gp-kills" placeholder="Kills" value="${p.kills}" style="max-width:70px">
+        <input type="number" class="gp-win" placeholder="Winning" value="${p.win}" style="max-width:90px">
+        <button class="gen-remove" onclick="window.removeParticipantRow(${i})"><i class="fas fa-trash"></i></button>
+      </div>`;
+  });
+}
+
+function escapeAttr(s){ return String(s).replace(/"/g, '&quot;'); }
+
+window.addParticipantRow = function() {
+  participantRows.push({ name: '', kills: 0, win: 0 });
+  renderParticipantRows();
+};
+
+window.removeParticipantRow = function(i) {
+  participantRows.splice(i, 1);
+  renderParticipantRows();
+};
+
+// ===== ইনপুট থেকে ডেটা সংগ্রহ =====
+function collectParticipants() {
+  const names = document.querySelectorAll('.gp-name');
+  const kills = document.querySelectorAll('.gp-kills');
+  const wins = document.querySelectorAll('.gp-win');
+  const list = [];
+  names.forEach((n, i) => {
+    list.push({
+      ign: n.value.trim() || 'Unknown',
+      kills: parseInt(kills[i].value) || 0,
+      win: parseInt(wins[i].value) || 0
+    });
+  });
+  return list;
+}
+
+// ===== টেবিল জেনারেট (আপনার আগের openResultDetails-এর হুবহু HTML স্ট্রাকচার) =====
+window.generateResultTable = function() {
+  const title = document.getElementById('gen-title').value.trim() || 'Match';
+  const date = document.getElementById('gen-date').value.trim() || '';
+  const prize = document.getElementById('gen-prize').value || 0;
+  const perKill = document.getElementById('gen-perkill').value || 0;
+  const entry = document.getElementById('gen-entry').value || 0;
+
+  let parts = collectParticipants();
+  // উইনিং অনুযায়ী সাজানো (আপনার আগের লজিকের মতোই)
+  parts.sort((a, b) => (b.win || 0) - (a.win || 0));
+
+  let winnersHTML = '', fullHTML = '';
+  parts.forEach((p, idx) => {
+    const row = `<div class="rd-row"><div class="col-hash">${idx + 1}</div><div class="col-name">${p.ign || 'Unknown'}</div><div class="col-kill">${p.kills || 0}</div><div class="col-win">৳${p.win || 0}</div></div>`;
+    if (p.win > 0) winnersHTML += row;
+    fullHTML += row;
+  });
+  if (!winnersHTML) winnersHTML = '<div style="padding:10px;text-align:center;color:#777;">No winners yet</div>';
+  if (!fullHTML) fullHTML = '<div style="padding:10px;text-align:center;color:#777;">No participants</div>';
+
+  const c = document.getElementById('rd-container');
+  c.innerHTML = `
+    <div class="rd-card">
+      <div class="rd-title-box"><div class="rd-main-title">${title} | Mobile</div><div class="rd-sub-title">Organized On ${date}</div></div>
+      <div class="rd-stats-row">
+        <div class="rd-stat-item"><div>WIN PRIZE</div><div>৳${prize}</div></div>
+        <div class="rd-stat-item"><div>PER KILL</div><div>৳${perKill}</div></div>
+        <div class="rd-stat-item"><div>ENTRY FEE</div><div>৳${entry}</div></div>
+      </div>
+      <div class="rd-header-blue">WINNER WINNER CHICKEN DINNER</div>
+      <div class="rd-table-head"><div class="col-hash">#</div><div class="col-name">Player Name</div><div class="col-kill">Kills</div><div class="col-win">Winning</div></div>
+      ${winnersHTML}
+      <div class="rd-header-blue" style="margin-top:10px;">FULL RESULT</div>
+      <div class="rd-table-head"><div class="col-hash">#</div><div class="col-name">Player Name</div><div class="col-kill">Kills</div><div class="col-win">Winning</div></div>
+      ${fullHTML}
+    </div>`;
+
+  // টেবিলে স্ক্রল করে নিয়ে যাও
+  document.getElementById('result-details-view').scrollIntoView({ behavior: 'smooth' });
+};
+
+// প্রাথমিক রেন্ডার
+renderParticipantRows();
+// পেজ লোডেই একটি ডিফল্ট টেবিল জেনারেট করে দাও
+window.generateResultTable();
+</script>
+
+</body>
+</html>
